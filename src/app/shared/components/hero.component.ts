@@ -10,10 +10,12 @@ import { RouterLink } from '@angular/router';
 export class HeroComponent {
   readonly eyebrow = input<string>('');
   readonly title = input.required<string>();
+  readonly tagline = input<string>('');
   readonly subtitle = input<string>('');
   readonly primaryCtaLabel = input<string>('');
   readonly primaryCtaLink = input<string>('');
   readonly secondaryCtaLabel = input<string>('');
   readonly secondaryCtaLink = input<string>('');
   readonly backgroundImageUrl = input<string>('');
+  readonly backgroundVideoUrl = input<string>('');
 }

@@ -6,11 +6,13 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ToastService } from '../../core/services/toast.service';
+import { saveBlobAsFile } from '../../core/utils/download-blob.util';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog.component';
 import { DataTableComponent } from '../../shared/components/data-table.component';
 import { LoadingIndicatorComponent } from '../../shared/components/loading-indicator.component';
 import { ModalComponent } from '../../shared/components/modal.component';
 import {
+  TraineeProfileItem,
   TrainingBatchItem,
   TrainingCourseItem,
   TrainingRegistrationItem,
@@ -60,6 +62,42 @@ interface RegistrationFormState {
   reviewNotes: string;
 }
 
+const PASSWORD_RULES = [
+  { label: 'At least 10 characters', test: (v: string) => v.length >= 10 },
+  { label: 'One uppercase letter', test: (v: string) => /[A-Z]/.test(v) },
+  { label: 'One lowercase letter', test: (v: string) => /[a-z]/.test(v) },
+  { label: 'One number', test: (v: string) => /\d/.test(v) },
+  { label: 'One special character', test: (v: string) => /[^A-Za-z\d]/.test(v) },
+];
+
+interface TraineeFormState {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  password: string;
+  confirmPassword: string;
+  highestQualification: string;
+  companyOrOrganization: string;
+  ndtExperienceYears: number;
+  city: string;
+  state: string;
+}
+
+const createEmptyTraineeForm = (): TraineeFormState => ({
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  password: '',
+  confirmPassword: '',
+  highestQualification: '',
+  companyOrOrganization: '',
+  ndtExperienceYears: 0,
+  city: '',
+  state: '',
+});
+
 const createEmptyCourseForm = (): CourseFormState => ({
   code: '',
   title: '',
@@ -80,7 +118,7 @@ const createEmptyCourseForm = (): CourseFormState => ({
 const createEmptyBatchForm = (defaultCourseId = ''): BatchFormState => ({
   courseId: defaultCourseId,
   batchCode: '',
-  locationName: 'Pipili Training Center, Odisha',
+  locationName: 'Kujang Training Center, Orissa',
   mode: 'HYBRID',
   startDate: '',
   endDate: '',
@@ -127,11 +165,43 @@ export class AdminTrainingPage implements OnInit {
   private readonly toast = inject(ToastService);
   protected readonly authService = inject(AuthService);
 
-  protected readonly tab = signal<'courses' | 'batches' | 'registrations'>('courses');
+  protected readonly tab = signal<'courses' | 'batches' | 'registrations' | 'trainees'>('courses');
   protected readonly loading = signal(true);
   protected readonly courses = signal<TrainingCourseItem[]>([]);
   protected readonly batches = signal<TrainingBatchItem[]>([]);
   protected readonly registrations = signal<TrainingRegistrationItem[]>([]);
+  protected readonly trainees = signal<TraineeProfileItem[]>([]);
+  protected readonly traineeSearch = signal('');
+  protected readonly viewingTrainee = signal<TraineeProfileItem | null>(null);
+  protected readonly downloadingCertId = signal<string | null>(null);
+
+  // Admin Create Trainee modal
+  protected readonly traineeModalOpen = signal(false);
+  protected readonly traineeSaving = signal(false);
+  protected readonly traineeSubmitted = signal(false);
+  protected readonly traineeFormError = signal('');
+  protected readonly showTraineePassword = signal(false);
+  protected traineeForm: TraineeFormState = createEmptyTraineeForm();
+  protected readonly passwordRules = PASSWORD_RULES;
+
+  // Complete & Certificate modal
+  protected readonly completingReg = signal<TrainingRegistrationItem | null>(null);
+  protected readonly completeSaving = signal(false);
+  protected completeForm = {
+    completedAt: new Date().toISOString().slice(0, 10),
+    certificateNumber: '',
+    certificateRemarks: '',
+  };
+
+  protected readonly filteredTrainees = computed(() => {
+    const q = this.traineeSearch().trim().toLowerCase();
+    if (!q) return this.trainees();
+    return this.trainees().filter((t) =>
+      `${t.firstName} ${t.lastName} ${t.email} ${t.phone ?? ''} ${t.companyOrOrganization ?? ''} ${t.highestQualification ?? ''}`
+        .toLowerCase()
+        .includes(q),
+    );
+  });
 
   // Course modal
   protected readonly courseModalOpen = signal(false);
@@ -169,7 +239,7 @@ export class AdminTrainingPage implements OnInit {
   ngOnInit(): void {
     this.route.data.subscribe((d) => {
       const activeTab =
-        (d['tab'] as 'courses' | 'batches' | 'registrations' | undefined) ?? 'courses';
+        (d['tab'] as 'courses' | 'batches' | 'registrations' | 'trainees' | undefined) ?? 'courses';
       this.tab.set(activeTab);
       this.loadData();
     });
@@ -183,6 +253,8 @@ export class AdminTrainingPage implements OnInit {
         return 'Training Batches';
       case 'registrations':
         return 'Candidate Training Registrations';
+      case 'trainees':
+        return 'Trainee Profiles & Certificates';
     }
   }
 
@@ -212,10 +284,15 @@ export class AdminTrainingPage implements OnInit {
         this.tab() === 'registrations'
           ? this.adminApi.getTrainingRegistrations().pipe(catchError(() => of(null)))
           : of(null),
-    }).subscribe(({ courses, batches, registrations }) => {
+      trainees:
+        this.tab() === 'trainees'
+          ? this.adminApi.getAdminTrainees().pipe(catchError(() => of(null)))
+          : of(null),
+    }).subscribe(({ courses, batches, registrations, trainees }) => {
       if (courses?.data) this.courses.set(courses.data);
       if (batches?.data) this.batches.set(batches.data);
       if (registrations?.data) this.registrations.set(registrations.data);
+      if (trainees?.data) this.trainees.set(trainees.data);
       this.loading.set(false);
     });
   }
@@ -601,5 +678,146 @@ export class AdminTrainingPage implements OnInit {
       error: (err: { error?: { message?: string } }) =>
         this.toast.error('Review Failed', err.error?.message ?? 'Could not update status.'),
     });
+  }
+
+  protected openCompleteModal(reg: TrainingRegistrationItem): void {
+    this.completingReg.set(reg);
+    this.completeForm = {
+      completedAt: new Date().toISOString().slice(0, 10),
+      certificateNumber: reg.certificateNumber ?? '',
+      certificateRemarks: reg.certificateRemarks ?? '',
+    };
+  }
+
+  protected submitCompletion(): void {
+    const reg = this.completingReg();
+    if (!reg) return;
+    this.completeSaving.set(true);
+    this.adminApi
+      .completeTrainingRegistration(reg._id, {
+        completedAt: this.completeForm.completedAt || undefined,
+        certificateNumber: this.completeForm.certificateNumber.trim().toUpperCase() || undefined,
+        certificateRemarks: this.completeForm.certificateRemarks.trim() || undefined,
+      })
+      .subscribe({
+        next: (res) => {
+          this.completeSaving.set(false);
+          this.completingReg.set(null);
+          const cert = res.data?.certificateNumber ?? 'Certificate';
+          this.toast.success('Training Completed', `${cert} issued for ${reg.candidateName}`);
+          this.loadData();
+          const currentTrainee = this.viewingTrainee();
+          if (currentTrainee) {
+            this.openTraineeDetails(currentTrainee);
+          }
+        },
+        error: (err: { error?: { message?: string } }) => {
+          this.completeSaving.set(false);
+          this.toast.error(
+            'Completion Failed',
+            err.error?.message ?? 'Could not complete training registration.',
+          );
+        },
+      });
+  }
+
+  protected downloadCertificateAsAdmin(reg: TrainingRegistrationItem): void {
+    this.downloadingCertId.set(reg._id);
+    this.adminApi.downloadAdminCertificate(reg._id).subscribe({
+      next: (blob) => {
+        this.downloadingCertId.set(null);
+        const cert = reg.certificateNumber ?? reg.registrationNumber;
+        saveBlobAsFile(blob, `Malla-NDT-Certificate-${cert}.pdf`);
+        this.toast.success('Certificate Downloaded', `${cert}.pdf`);
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.downloadingCertId.set(null);
+        this.toast.error(
+          'Download Failed',
+          err.error?.message ?? 'Only Admin and Super Admin can download certificates.',
+        );
+      },
+    });
+  }
+
+  protected openTraineeDetails(trainee: TraineeProfileItem): void {
+    this.viewingTrainee.set(trainee);
+    this.adminApi.getAdminTraineeById(trainee._id).subscribe({
+      next: (res) => {
+        if (res.data) this.viewingTrainee.set(res.data);
+      },
+    });
+  }
+
+  // ---- Admin Create Trainee (ADMIN / SUPER_ADMIN only) ----
+  protected openCreateTraineeModal(): void {
+    this.traineeForm = createEmptyTraineeForm();
+    this.traineeSubmitted.set(false);
+    this.traineeFormError.set('');
+    this.showTraineePassword.set(false);
+    this.traineeModalOpen.set(true);
+  }
+
+  protected closeCreateTraineeModal(): void {
+    this.traineeModalOpen.set(false);
+    this.traineeFormError.set('');
+  }
+
+  protected getTraineeFieldErrors(): Record<string, string> {
+    const errors: Record<string, string> = {};
+    if (!this.traineeForm.firstName.trim()) errors['firstName'] = 'First name is required.';
+    if (!this.traineeForm.lastName.trim()) errors['lastName'] = 'Last name is required.';
+    const email = this.traineeForm.email.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors['email'] = 'Enter a valid email address.';
+    }
+    if (!this.traineeForm.phone.trim()) errors['phone'] = 'Phone number is required.';
+    const pw = this.traineeForm.password;
+    if (!PASSWORD_RULES.every((r) => r.test(pw))) {
+      errors['password'] = 'Password does not meet all security requirements.';
+    }
+    if (pw !== this.traineeForm.confirmPassword) {
+      errors['confirmPassword'] = 'Passwords do not match.';
+    }
+    return errors;
+  }
+
+  protected saveAdminTrainee(): void {
+    this.traineeSubmitted.set(true);
+    this.traineeFormError.set('');
+    const errors = this.getTraineeFieldErrors();
+    if (Object.keys(errors).length > 0) {
+      this.traineeFormError.set('Please fix the highlighted validation errors.');
+      return;
+    }
+
+    this.traineeSaving.set(true);
+    this.adminApi
+      .createAdminTrainee({
+        firstName: this.traineeForm.firstName.trim(),
+        lastName: this.traineeForm.lastName.trim(),
+        email: this.traineeForm.email.trim().toLowerCase(),
+        phone: this.traineeForm.phone.trim(),
+        password: this.traineeForm.password,
+        highestQualification: this.traineeForm.highestQualification.trim() || undefined,
+        companyOrOrganization: this.traineeForm.companyOrOrganization.trim() || undefined,
+        ndtExperienceYears: Math.max(0, Math.trunc(Number(this.traineeForm.ndtExperienceYears || 0))),
+        city: this.traineeForm.city.trim() || undefined,
+        state: this.traineeForm.state.trim() || undefined,
+      })
+      .subscribe({
+        next: (res) => {
+          this.traineeSaving.set(false);
+          this.closeCreateTraineeModal();
+          this.toast.success('Trainee Created', `${res.data?.firstName ?? ''} account created`);
+          this.loadData();
+        },
+        error: (err: { error?: { message?: string } }) => {
+          this.traineeSaving.set(false);
+          const msg = err.error?.message ?? 'Could not create trainee account.';
+          this.traineeFormError.set(msg);
+          this.toast.error('Creation Failed', msg);
+        },
+      });
   }
 }

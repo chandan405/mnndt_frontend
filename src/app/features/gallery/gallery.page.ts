@@ -14,7 +14,6 @@ import { GalleryCategory, GalleryItem } from '../../shared/models/domain.models'
 const GALLERY_TABS: Array<{ key: GalleryCategory | 'ALL'; label: string }> = [
   { key: 'ALL', label: 'All Gallery' },
   { key: 'TRAINING', label: 'NDT Training' },
-  { key: 'MACHINES', label: 'Machines & Equipment' },
   { key: 'EVENTS', label: 'Events & Seminars' },
   { key: 'SERVICES', label: 'Field Services' },
 ];
@@ -41,6 +40,7 @@ export class GalleryPage implements OnInit {
     const cat = this.activeCategory();
     const term = this.searchTerm().trim().toLowerCase();
     return this.items().filter((item) => {
+      if (item.category === 'MACHINES') return false;
       if (cat !== 'ALL' && item.category !== cat) return false;
       if (!term) return true;
       return (
@@ -53,19 +53,14 @@ export class GalleryPage implements OnInit {
 
   ngOnInit(): void {
     this.seo.update({
-      title: 'Gallery — Training, Machines, Events & Services | Malla NDT Pvt. Ltd.',
+      title: 'Gallery — Training, Events & Services | Malla NDT Pvt. Ltd.',
       description:
-        'Photos of Malla NDT training laboratories, NDT inspection equipment and machines, seminars, events, and field inspection services.',
+        'Photos of Malla NDT training laboratories, technical workshops, seminars, events, and field inspection services.',
       canonicalPath: '/gallery',
     });
 
     const catParam = this.route.snapshot.queryParamMap.get('category')?.toUpperCase();
-    if (
-      catParam === 'TRAINING' ||
-      catParam === 'MACHINES' ||
-      catParam === 'EVENTS' ||
-      catParam === 'SERVICES'
-    ) {
+    if (catParam === 'TRAINING' || catParam === 'EVENTS' || catParam === 'SERVICES') {
       this.activeCategory.set(catParam);
     }
 
@@ -73,7 +68,7 @@ export class GalleryPage implements OnInit {
       .getGallery()
       .pipe(catchError(() => of(null)))
       .subscribe((res) => {
-        this.items.set(res?.data ?? []);
+        this.items.set((res?.data ?? []).filter((item) => item.category !== 'MACHINES'));
         this.loading.set(false);
       });
   }

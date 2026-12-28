@@ -1,0 +1,259 @@
+<section class="relative overflow-hidden bg-brand-navy py-12 text-white">
+  <img
+    src="/images/2020-12-03_NDT-inspection.jpg"
+    alt=""
+    aria-hidden="true"
+    class="absolute inset-0 h-full w-full object-cover object-center opacity-25"
+  />
+  <div class="relative mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div>
+      <p class="text-xs font-bold tracking-widest text-brand-orange uppercase">Trainee Portal</p>
+      <h1 class="mt-1 font-display text-3xl font-bold">
+        {{ profile() ? profile()!.firstName + ' ' + profile()!.lastName : 'My Trainee Profile' }}
+      </h1>
+      <p class="mt-1 text-xs text-slate-200">{{ profile()?.email }}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a
+        routerLink="/training/registration"
+        class="rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover"
+      >
+        + Register for Training
+      </a>
+      <button
+        type="button"
+        (click)="openEditModal()"
+        class="rounded-md border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
+      >
+        Edit Profile
+      </button>
+      <button
+        type="button"
+        (click)="onSignOut()"
+        class="rounded-md border border-white/30 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
+      >
+        Sign Out
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="bg-brand-surface py-10">
+  <div class="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+    @if (loading()) {
+      <malla-loading-indicator label="Loading your trainee profile..." />
+    } @else {
+      <!-- Summary Cards & Profile Details -->
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="rounded-lg border border-brand-border bg-white p-6 shadow-xs lg:col-span-2">
+          <div class="flex items-center justify-between border-b border-brand-border pb-3">
+            <h2 class="font-display text-lg font-bold text-brand-navy">Profile Information</h2>
+            <span class="rounded bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+              {{ profile()?.status || 'ACTIVE' }}
+            </span>
+          </div>
+          <dl class="mt-4 grid gap-4 text-xs sm:grid-cols-2">
+            <div>
+              <dt class="font-semibold text-brand-slate uppercase">Phone</dt>
+              <dd class="mt-0.5 text-sm font-medium text-brand-charcoal">{{ profile()?.phone || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-brand-slate uppercase">Highest Qualification</dt>
+              <dd class="mt-0.5 text-sm font-medium text-brand-charcoal">
+                {{ profile()?.highestQualification || '—' }}
+              </dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-brand-slate uppercase">Organization</dt>
+              <dd class="mt-0.5 text-sm font-medium text-brand-charcoal">
+                {{ profile()?.companyOrOrganization || '—' }}
+              </dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-brand-slate uppercase">NDT Experience</dt>
+              <dd class="mt-0.5 text-sm font-medium text-brand-charcoal">
+                {{ profile()?.ndtExperienceYears ?? 0 }} year(s)
+              </dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="font-semibold text-brand-slate uppercase">Location</dt>
+              <dd class="mt-0.5 text-sm font-medium text-brand-charcoal">
+                {{ profile()?.address || '' }}
+                {{ profile()?.city ? (profile()?.address ? ', ' : '') + profile()?.city : '' }}
+                {{ profile()?.state ? ', ' + profile()?.state : '' }}
+                @if (!profile()?.address && !profile()?.city && !profile()?.state) {
+                  —
+                }
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="grid gap-4">
+          <div class="rounded-lg border border-brand-border bg-white p-5 shadow-xs">
+            <p class="text-xs font-semibold text-brand-slate uppercase">Total Enrollments</p>
+            <p class="mt-2 font-display text-3xl font-bold text-brand-navy">{{ registrations().length }}</p>
+          </div>
+          <div class="rounded-lg border border-brand-border bg-white p-5 shadow-xs">
+            <p class="text-xs font-semibold text-brand-slate uppercase">Certificates Available</p>
+            <p class="mt-2 font-display text-3xl font-bold text-brand-orange">{{ completedCount() }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Training Courses & Certificates -->
+      <div class="rounded-lg border border-brand-border bg-white p-6 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border pb-4">
+          <div>
+            <h2 class="font-display text-lg font-bold text-brand-navy">
+              My Training Courses & Certificates
+            </h2>
+            <p class="text-xs text-brand-slate">
+              Once your training is marked <strong>COMPLETED</strong> by Malla NDT administration, your PDF completion certificate can be downloaded directly below.
+            </p>
+          </div>
+        </div>
+
+        @if (registrations().length === 0) {
+          <div class="py-10 text-center text-sm text-brand-slate">
+            <p>No training registrations linked to this profile yet.</p>
+            <a
+              routerLink="/training/registration"
+              class="mt-3 inline-block rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover"
+            >
+              Browse & Register for NDT Training
+            </a>
+          </div>
+        } @else {
+          <div class="mt-4 overflow-x-auto">
+            <table class="min-w-full divide-y divide-brand-border text-left text-sm">
+              <thead class="bg-brand-surface text-xs font-semibold text-brand-navy uppercase">
+                <tr>
+                  <th class="px-4 py-3">Reg. #</th>
+                  <th class="px-4 py-3">Course & Batch</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Completion & Certificate #</th>
+                  <th class="px-4 py-3">Certificate</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-brand-border">
+                @for (reg of registrations(); track reg._id) {
+                  <tr>
+                    <td class="px-4 py-3 font-bold text-brand-navy">{{ reg.registrationNumber }}</td>
+                    <td class="px-4 py-3">
+                      <p class="font-semibold text-brand-charcoal">{{ courseTitle(reg) }}</p>
+                      <p class="text-xs text-brand-slate">{{ batchLabel(reg) }}</p>
+                    </td>
+                    <td class="px-4 py-3">
+                      <span
+                        class="rounded px-2 py-0.5 text-xs font-semibold"
+                        [class.bg-emerald-100]="reg.status === 'COMPLETED' || reg.status === 'CONFIRMED'"
+                        [class.text-emerald-800]="reg.status === 'COMPLETED' || reg.status === 'CONFIRMED'"
+                        [class.bg-amber-100]="reg.status === 'SUBMITTED' || reg.status === 'UNDER_REVIEW'"
+                        [class.text-amber-800]="reg.status === 'SUBMITTED' || reg.status === 'UNDER_REVIEW'"
+                        [class.bg-red-100]="reg.status === 'REJECTED' || reg.status === 'CANCELLED'"
+                        [class.text-red-700]="reg.status === 'REJECTED' || reg.status === 'CANCELLED'"
+                      >
+                        {{ reg.status }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-xs">
+                      @if (reg.certificateIssued && reg.certificateNumber) {
+                        <p class="font-bold text-brand-navy">{{ reg.certificateNumber }}</p>
+                        <p class="text-brand-slate">
+                          Completed {{ reg.completedAt | date: 'mediumDate' }}
+                        </p>
+                      } @else {
+                        <span class="text-brand-slate">Pending training completion</span>
+                      }
+                    </td>
+                    <td class="px-4 py-3">
+                      @if (reg.status === 'COMPLETED' && reg.certificateIssued) {
+                        <button
+                          type="button"
+                          [disabled]="downloadingId() === reg._id"
+                          (click)="downloadCertificate(reg)"
+                          class="rounded bg-brand-orange px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+                        >
+                          {{ downloadingId() === reg._id ? 'Preparing PDF...' : 'Download Certificate (PDF)' }}
+                        </button>
+                      } @else {
+                        <span class="text-xs text-brand-slate">Available on completion</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <malla-modal [open]="editModalOpen()" title="Edit Trainee Profile" (closed)="editModalOpen.set(false)">
+    <form (ngSubmit)="saveProfile()" class="space-y-3 text-xs">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">First Name *</label>
+          <input name="epFirst" [(ngModel)]="editForm.firstName" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Last Name *</label>
+          <input name="epLast" [(ngModel)]="editForm.lastName" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Phone *</label>
+          <input name="epPhone" [(ngModel)]="editForm.phone" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Highest Qualification</label>
+          <input name="epQual" [(ngModel)]="editForm.highestQualification" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Organization</label>
+          <input name="epOrg" [(ngModel)]="editForm.companyOrOrganization" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">NDT Experience (Years)</label>
+          <input name="epExp" type="number" min="0" [(ngModel)]="editForm.ndtExperienceYears" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">City</label>
+          <input name="epCity" [(ngModel)]="editForm.city" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">State</label>
+          <input name="epState" [(ngModel)]="editForm.state" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Address</label>
+          <input name="epAddr" [(ngModel)]="editForm.address" class="w-full rounded border border-brand-border px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          (click)="editModalOpen.set(false)"
+          class="rounded border border-brand-border px-4 py-2 font-semibold text-brand-charcoal"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="savingProfile()"
+          class="rounded bg-brand-orange px-5 py-2 font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+        >
+          {{ savingProfile() ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+  </malla-modal>
+</section>

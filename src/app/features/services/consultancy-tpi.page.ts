@@ -9,6 +9,46 @@ import { HeroComponent } from '../../shared/components/hero.component';
 import { LoadingIndicatorComponent } from '../../shared/components/loading-indicator.component';
 import { ServiceItem } from '../../shared/models/domain.models';
 
+type ManagedServiceCategory =
+  | 'CONSULTANCY'
+  | 'THIRD_PARTY_INSPECTION'
+  | 'MANPOWER_SUPPLY'
+  | 'OTHER';
+
+const SERVICE_PAGE_META: Record<
+  ManagedServiceCategory,
+  { title: string; subtitle: string; defaultService: string; heroImage: string }
+> = {
+  CONSULTANCY: {
+    title: 'ASNT Level III & AWS Consultancy',
+    subtitle:
+      'Level III consultancy, NDT procedure preparation, AWS welding & certification support, inspection planning, and technical audits.',
+    defaultService: 'ASNT Level III Consultancy',
+    heroImage: '/assets/images/services/consultancy-tpi.jpg',
+  },
+  THIRD_PARTY_INSPECTION: {
+    title: 'Third Party Inspection (TPI)',
+    subtitle:
+      'Independent stage and final inspection services for fabrication, manufacturing, AWS D1.1 welding, and pressure equipment.',
+    defaultService: 'Third Party Inspection (TPI)',
+    heroImage: '/images/ndt-jobs-for-ut.webp.webp',
+  },
+  MANPOWER_SUPPLY: {
+    title: 'Man Power Supply (Qualified & Trained Professionals)',
+    subtitle:
+      'Rapid deployment of ASNT Level II / Level III NDT professionals, AWS Certified Welding Inspectors, QA/QC engineers, and trained technicians across India.',
+    defaultService: 'Man Power Supply (Qualified and Trained Professionals)',
+    heroImage: '/assets/images/gallery/industrial-event.jpg',
+  },
+  OTHER: {
+    title: 'Other Inspection & Engineering Services',
+    subtitle:
+      'Custom shutdown QA/QC support, AWS structural weld verification, vendor surveillance, and specialized non-destructive testing packages.',
+    defaultService: 'Others',
+    heroImage: '/images/1-IMG-1-.webp',
+  },
+};
+
 @Component({
   selector: 'malla-consultancy-tpi-page',
   standalone: true,
@@ -22,13 +62,11 @@ export class ConsultancyTpiPage implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly services = signal<ServiceItem[]>([]);
-  protected readonly category = signal<'CONSULTANCY' | 'THIRD_PARTY_INSPECTION'>('CONSULTANCY');
+  protected readonly category = signal<ManagedServiceCategory>('CONSULTANCY');
 
   ngOnInit(): void {
     this.route.data.subscribe((data) => {
-      const cat =
-        (data['category'] as 'CONSULTANCY' | 'THIRD_PARTY_INSPECTION' | undefined) ??
-        'CONSULTANCY';
+      const cat = (data['category'] as ManagedServiceCategory | undefined) ?? 'CONSULTANCY';
       this.category.set(cat);
       this.seo.update({
         title: `${this.pageTitle()} | Malla NDT Pvt. Ltd.`,
@@ -47,27 +85,19 @@ export class ConsultancyTpiPage implements OnInit {
   }
 
   protected pageTitle(): string {
-    return this.category() === 'CONSULTANCY'
-      ? 'ASNT Level III Consultancy'
-      : 'Third Party Inspection (TPI)';
+    return SERVICE_PAGE_META[this.category()].title;
   }
 
   protected pageSubtitle(): string {
-    return this.category() === 'CONSULTANCY'
-      ? 'Level III consultancy, NDT procedure preparation, certification support, inspection planning, and technical audits.'
-      : 'Independent stage and final inspection services for fabrication, manufacturing, welding, and pressure equipment.';
+    return SERVICE_PAGE_META[this.category()].subtitle;
   }
 
   protected defaultServiceLabel(): string {
-    return this.category() === 'CONSULTANCY'
-      ? 'ASNT Level III Consultancy'
-      : 'Third Party Inspection (TPI)';
+    return SERVICE_PAGE_META[this.category()].defaultService;
   }
 
   protected heroBackgroundImage(): string {
-    return this.category() === 'CONSULTANCY'
-      ? '/assets/images/services/consultancy-tpi.jpg'
-      : '/images/ndt-jobs-for-ut.webp.webp';
+    return SERVICE_PAGE_META[this.category()].heroImage;
   }
 
   protected resolveUrl(url: string): string {

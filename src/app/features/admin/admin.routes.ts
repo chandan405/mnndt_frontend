@@ -95,6 +95,12 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./admin-training.page').then((m) => m.AdminTrainingPage),
       },
       {
+        path: 'training/trainees',
+        canActivate: [permissionGuard],
+        data: { tab: 'trainees', permissions: ['training.read'] },
+        loadComponent: () => import('./admin-training.page').then((m) => m.AdminTrainingPage),
+      },
+      {
         path: 'media-library',
         canActivate: [permissionGuard],
         data: { section: 'media', permissions: ['media.manage'] },

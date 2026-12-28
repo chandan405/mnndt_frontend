@@ -63,7 +63,7 @@ export class HomePage implements OnInit {
       code: 'ANDT',
       badge: 'Specialised',
       title: 'Advanced & Specialised NDT',
-      summary: 'PAUT, TOFD, Eddy Current Testing (ECT), Radiographic Testing (RT), PMI, and Heat Treatment.',
+      summary: 'PAUT, TOFD, Eddy Current Testing (ECT), Radiographic Testing (RT), PMI, and Heat Treatment aligned with ASNT & AWS standards.',
       imageUrl: '/assets/images/services/advanced-ndt.jpg',
       route: '/services/advanced-ndt',
     },
@@ -95,9 +95,25 @@ export class HomePage implements OnInit {
       code: 'TPI',
       badge: 'Surveillance',
       title: 'Third Party Inspection',
-      summary: 'Independent stage and final inspection for fabrication, manufacturing, welding, and pressure equipment.',
-      imageUrl: '/assets/images/gallery/ndt-machines.jpg',
+      summary: 'Independent stage and final inspection for fabrication, manufacturing, welding (AWS D1.1), and pressure equipment.',
+      imageUrl: '/images/ndt-jobs-for-ut.webp.webp',
       route: '/services/third-party-inspection',
+    },
+    {
+      code: 'MPS',
+      badge: 'Workforce',
+      title: 'Man Power Supply',
+      summary: 'Deployment of qualified and trained ASNT / AWS NDT Engineers, Technicians, Welding Inspectors, and QA/QC professionals.',
+      imageUrl: '/assets/images/gallery/industrial-event.jpg',
+      route: '/services/man-power-supply',
+    },
+    {
+      code: 'OTH',
+      badge: 'Custom Scope',
+      title: 'Other Engineering Services',
+      summary: 'Tailored NDT, AWS structural weld inspection, shutdown QA/QC support, and specialised industrial testing.',
+      imageUrl: '/images/1-IMG-1-.webp',
+      route: '/services/others',
     },
   ];
 
@@ -119,7 +135,9 @@ export class HomePage implements OnInit {
       if (profile?.data) this.profile.set(profile.data);
       if (ndt?.data) this.featuredNdt.set(ndt.data.slice(0, 6));
       if (industries?.data) this.industries.set(industries.data);
-      if (gallery?.data) this.galleryItems.set(gallery.data);
+      if (gallery?.data) {
+        this.galleryItems.set(gallery.data.filter((item) => item.category !== 'MACHINES'));
+      }
       if (clients?.data) this.clients.set(clients.data);
       this.loading.set(false);
     });

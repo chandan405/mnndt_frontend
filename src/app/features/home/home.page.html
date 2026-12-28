@@ -1,12 +1,12 @@
 <malla-hero
-  eyebrow="Malla NDT Pvt. Ltd. • Est. 2021 • PAN India Operations"
+  eyebrow="Malla NDT Pvt. Ltd. • Est. 2026 • PAN India Operations"
   title="Precision in Inspection. Confidence in Integrity."
-  subtitle="Trusted Non-Destructive Testing (NDT), industrial inspection, civil structural health assessment, ASNT Level III consultancy, third-party inspection, and NDT training services across India."
-  primaryCtaLabel="Request a Quote"
-  primaryCtaLink="/request-quote"
-  secondaryCtaLabel="Explore NDT Services"
-  secondaryCtaLink="/services/conventional-ndt"
-  backgroundImageUrl="/images/Non-Destructive-Testing-In-Welding-1-1024x538.webp"
+  tagline="Beyond Inspection. Building Trust."
+  subtitle="Trusted Non-Destructive Testing (NDT), industrial inspection, civil structural health assessment, ASNT & AWS consultancy, manpower supply, third-party inspection, and NDT training services across India."
+  primaryCtaLabel="Explore NDT Services"
+  primaryCtaLink="/services/conventional-ndt"
+  backgroundImageUrl="/assets/images/hero-industrial-facility.jpg"
+  backgroundVideoUrl="/assets/videos/malla-ndt-hero-loop.mp4"
 />
 
 <!-- Service Pillars -->
@@ -29,7 +29,7 @@
       </a>
     </div>
 
-    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       @for (pillar of servicePillars; track pillar.route) {
         <malla-service-card
           [code]="pillar.code"
@@ -61,7 +61,7 @@
         }}
       </p>
       <div class="mt-6 flex flex-wrap gap-2">
-        @for (std of profile()?.standardsFollowed ?? ['ASNT', 'ISO 9712', 'ASTM', 'IS', 'API Standards']; track std) {
+        @for (std of profile()?.standardsFollowed ?? ['ASNT', 'AWS', 'ASTM', 'IS', 'API Standards']; track std) {
           <span
             class="rounded border border-brand-navy/20 bg-brand-navy/5 px-3 py-1 text-xs font-bold text-brand-navy"
           >
@@ -105,7 +105,7 @@
     @if (loading()) {
       <malla-loading-indicator label="Loading NDT capabilities..." />
     } @else if (featuredNdt().length > 0) {
-      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         @for (item of featuredNdt(); track item._id) {
           <malla-service-card
             [code]="item.code"
@@ -170,7 +170,7 @@
             Operations &amp; Facilities
           </p>
           <h2 class="mt-1 font-display text-2xl font-bold text-brand-navy">
-            Training, NDT Machines, Events &amp; Field Services Gallery
+            Training, Events &amp; Field Services Gallery
           </h2>
         </div>
         <a routerLink="/gallery" class="text-sm font-semibold text-brand-navy hover:text-brand-orange">
@@ -238,9 +238,17 @@
 }
 
 <!-- Training & Quote CTA Banner -->
-<section class="bg-brand-navy py-14 text-white">
+<section class="relative overflow-hidden bg-brand-navy py-14 text-white">
+  <img
+    src="/assets/images/hero-industrial-facility.jpg"
+    alt=""
+    aria-hidden="true"
+    loading="lazy"
+    class="absolute inset-0 h-full w-full object-cover object-center opacity-25"
+  />
+  <div class="absolute inset-0 bg-brand-navy/70"></div>
   <div
-    class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8"
+    class="relative z-10 mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8"
   >
     <div>
       <p class="text-xs font-bold tracking-widest text-brand-orange uppercase">
@@ -250,8 +258,8 @@
         Need Certified Inspection Teams or Level II NDT Training?
       </h2>
       <p class="mt-2 max-w-2xl text-sm text-slate-300">
-        Connect with our Odisha Head Office or Gujarat Branch Office for rapid inspection
-        deployment or upcoming NDT training schedules.
+        Connect with our Kujang, Orissa Head Office or Gujarat Branch Office for rapid inspection
+        deployment, qualified manpower supply, or upcoming NDT training schedules.
       </p>
     </div>
     <div class="flex flex-wrap gap-3">
@@ -262,10 +270,10 @@
         Training Registration
       </a>
       <a
-        routerLink="/request-quote"
+        routerLink="/contact"
         class="rounded-md bg-brand-orange px-5 py-3 text-sm font-semibold text-white hover:bg-brand-orange-hover"
       >
-        Request a Quote
+        Contact Us
       </a>
     </div>
   </div>

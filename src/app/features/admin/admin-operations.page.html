@@ -39,7 +39,8 @@
             { key: 'cat', label: 'Category' },
             { key: 'provider', label: 'Storage' },
             { key: 'mime', label: 'MIME Type' },
-            { key: 'scan', label: 'Scan Status' }
+            { key: 'scan', label: 'Scan Status' },
+            { key: 'actions', label: 'Actions' }
           ]"
           [empty]="rows().length === 0"
         >
@@ -63,6 +64,15 @@
               <td class="px-4 py-3 text-xs">{{ item['storageProvider'] || 'S3' }}</td>
               <td class="px-4 py-3 text-xs text-brand-slate">{{ item['mimeType'] }}</td>
               <td class="px-4 py-3 text-xs">{{ item['scanStatus'] }}</td>
+              <td class="px-4 py-3">
+                <button
+                  type="button"
+                  (click)="deletingMedia.set(item)"
+                  class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
+                >
+                  Delete
+                </button>
+              </td>
             </tr>
           }
         </malla-data-table>
@@ -880,5 +890,18 @@
     confirmLabel="Delete Role"
     (confirmed)="executeDeleteRole()"
     (cancelled)="deletingRole.set(null)"
+  />
+
+  <malla-confirmation-dialog
+    [open]="!!deletingMedia()"
+    title="Delete Media Asset"
+    [message]="
+      'Are you sure you want to delete ' +
+      (deletingMedia()?.['originalName'] ?? 'this media file') +
+      '? You can upload a replacement afterwards.'
+    "
+    confirmLabel="Delete File"
+    (confirmed)="executeDeleteMedia()"
+    (cancelled)="deletingMedia.set(null)"
   />
 </div>

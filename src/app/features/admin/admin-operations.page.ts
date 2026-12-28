@@ -110,6 +110,7 @@ export class AdminOperationsPage implements OnInit {
   protected readonly roleFormSubmitted = signal(false);
   protected readonly roleFormError = signal('');
   protected readonly deletingRole = signal<RoleItem | null>(null);
+  protected readonly deletingMedia = signal<Record<string, unknown> | null>(null);
   protected roleForm: RoleFormState = createEmptyRoleForm();
 
   protected readonly permissionGroups = computed(() => {
@@ -687,6 +688,24 @@ export class AdminOperationsPage implements OnInit {
       error: (err: { error?: { message?: string } }) => {
         input.value = '';
         this.toast.error('Upload Failed', err.error?.message ?? 'Could not upload media asset.');
+      },
+    });
+  }
+
+  protected executeDeleteMedia(): void {
+    const item = this.deletingMedia();
+    const id = typeof item?.['_id'] === 'string' ? item['_id'] : '';
+    if (!id) return;
+    const name = typeof item?.['originalName'] === 'string' ? item['originalName'] : 'Media Asset';
+    this.adminApi.deleteMedia(id).subscribe({
+      next: () => {
+        this.deletingMedia.set(null);
+        this.toast.success('Media Deleted', name);
+        this.load('media');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.deletingMedia.set(null);
+        this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete media asset.');
       },
     });
   }

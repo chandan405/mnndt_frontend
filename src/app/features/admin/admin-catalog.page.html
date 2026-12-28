@@ -106,15 +106,26 @@
               </td>
               <td class="px-4 py-3">
                 @if (authService.hasPermission('ndt.update')) {
-                  <label class="cursor-pointer rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
-                    Upload Image
-                    <input
-                      type="file"
-                      accept="image/*"
-                      class="hidden"
-                      (change)="uploadNdtImage(item, $event)"
-                    />
-                  </label>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <label class="cursor-pointer rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
+                      Upload Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        class="hidden"
+                        (change)="uploadNdtImage(item, $event)"
+                      />
+                    </label>
+                    @if (item.heroImageUrl) {
+                      <button
+                        type="button"
+                        (click)="removeNdtImage(item)"
+                        class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
+                      >
+                        Delete
+                      </button>
+                    }
+                  </div>
                 } @else {
                   <span class="text-[11px] text-brand-slate">Read only</span>
                 }
@@ -153,15 +164,26 @@
               <td class="px-4 py-3 text-xs text-brand-slate">{{ srv.shortDescription }}</td>
               <td class="px-4 py-3">
                 @if (authService.hasPermission('services.update')) {
-                  <label class="cursor-pointer rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
-                    Upload Image
-                    <input
-                      type="file"
-                      accept="image/*"
-                      class="hidden"
-                      (change)="uploadServiceImage(srv, $event)"
-                    />
-                  </label>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <label class="cursor-pointer rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
+                      Upload Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        class="hidden"
+                        (change)="uploadServiceImage(srv, $event)"
+                      />
+                    </label>
+                    @if (srv.heroImageUrl) {
+                      <button
+                        type="button"
+                        (click)="removeServiceImage(srv)"
+                        class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
+                      >
+                        Delete
+                      </button>
+                    }
+                  </div>
                 } @else {
                   <span class="text-[11px] text-brand-slate">Read only</span>
                 }
@@ -251,15 +273,26 @@
               <td class="px-4 py-3 font-semibold text-brand-navy">{{ client.name }}</td>
               <td class="px-4 py-3 text-xs">{{ client.verificationStatus }}</td>
               <td class="px-4 py-3">
-                <label class="cursor-pointer rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
-                  Upload Logo
-                  <input
-                    type="file"
-                    accept="image/*"
-                    class="hidden"
-                    (change)="uploadClientLogo(client, $event)"
-                  />
-                </label>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <label class="cursor-pointer rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
+                    Upload Logo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      (change)="uploadClientLogo(client, $event)"
+                    />
+                  </label>
+                  @if (client.logoUrl) {
+                    <button
+                      type="button"
+                      (click)="removeClientLogo(client)"
+                      class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
+                    >
+                      Delete
+                    </button>
+                  }
+                </div>
               </td>
               <td class="px-4 py-3">
                 <button
@@ -521,7 +554,7 @@
         <input
           name="certificationsText"
           [(ngModel)]="teamForm.certificationsText"
-          placeholder="e.g. ASNT NDT Level III (UT, MT, PT), ISO 9712 Level II"
+          placeholder="e.g. ASNT NDT Level III (UT, MT, PT), AWS CWI"
           class="w-full rounded border border-brand-border px-3 py-2 text-sm"
         />
       </div>

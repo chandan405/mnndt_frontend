@@ -15,7 +15,9 @@ const SERVICE_OPTIONS = [
   'Condition Monitoring',
   'ASNT Level III Consultancy',
   'Third Party Inspection (TPI)',
+  'Man Power Supply (Qualified and Trained Professionals)',
   'NDT Training',
+  'Others',
 ];
 
 @Component({

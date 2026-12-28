@@ -34,4 +34,14 @@ export const SERVICES_ROUTES: Routes = [
     component: ConsultancyTpiPage,
     data: { category: 'THIRD_PARTY_INSPECTION' },
   },
+  {
+    path: 'man-power-supply',
+    component: ConsultancyTpiPage,
+    data: { category: 'MANPOWER_SUPPLY' },
+  },
+  {
+    path: 'others',
+    component: ConsultancyTpiPage,
+    data: { category: 'OTHER' },
+  },
 ];

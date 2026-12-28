@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import { NavigationComponent, PUBLIC_NAV_ITEMS } from './navigation.component';
 
 @Component({
@@ -9,6 +10,7 @@ import { NavigationComponent, PUBLIC_NAV_ITEMS } from './navigation.component';
   templateUrl: './header.component.html',
 })
 export class HeaderComponent {
+  protected readonly authService = inject(AuthService);
   protected readonly mobileOpen = signal(false);
   protected readonly navItems = PUBLIC_NAV_ITEMS;
 }

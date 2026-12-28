@@ -45,18 +45,13 @@ export const routes: Routes = [
       },
       {
         path: 'projects',
-        loadComponent: () =>
-          import('./features/projects/projects-list.page').then((m) => m.ProjectsListPage),
+        redirectTo: '',
+        pathMatch: 'full',
       },
       {
         path: 'gallery',
         loadComponent: () =>
           import('./features/gallery/gallery.page').then((m) => m.GalleryPage),
-      },
-      {
-        path: 'projects/:slug',
-        loadComponent: () =>
-          import('./features/projects/project-detail.page').then((m) => m.ProjectDetailPage),
       },
       {
         path: 'clients',

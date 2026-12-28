@@ -71,6 +71,34 @@
         </button>
         <a routerLink="/" class="text-brand-slate hover:text-brand-navy">← Public Site</a>
       </div>
+
+      @if (showDemoHint) {
+        <div class="mt-5 rounded border border-brand-border bg-brand-surface p-3 text-[11px]">
+          <p class="font-bold text-brand-navy">Demo Staff Credentials (Dev Only)</p>
+          <p class="mt-1 text-brand-slate">
+            Super Admin: <code>admin&#64;mallandt.local</code> / <code>MallaNdt&#64;Admin2026!</code>
+          </p>
+          <p class="text-brand-slate">
+            Admin: <code>admin.ops&#64;mallandt.local</code> / <code>MallaNdt&#64;Admin2026!</code>
+          </p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              (click)="fillDemoAdmin('admin@mallandt.local')"
+              class="rounded border border-brand-border bg-white px-2.5 py-1 font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+            >
+              Use Super Admin
+            </button>
+            <button
+              type="button"
+              (click)="fillDemoAdmin('admin.ops@mallandt.local')"
+              class="rounded border border-brand-border bg-white px-2.5 py-1 font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+            >
+              Use Admin
+            </button>
+          </div>
+        </div>
+      }
     } @else {
       <form [formGroup]="forgotForm" (ngSubmit)="onForgot()" class="mt-6 space-y-4">
         <p class="text-xs text-brand-slate">

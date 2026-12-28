@@ -197,7 +197,36 @@ export interface TrainingRegistrationItem {
   state?: string;
   status: string;
   reviewNotes?: string;
+  confirmedAt?: string;
+  completedAt?: string;
+  certificateNumber?: string;
+  certificateIssued?: boolean;
+  certificateIssuedAt?: string;
+  certificateRemarks?: string;
+  userId?: string;
   createdAt?: string;
+}
+
+export interface TraineeProfileItem {
+  _id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  highestQualification?: string;
+  companyOrOrganization?: string;
+  ndtExperienceYears?: number;
+  dateOfBirth?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  status: string;
+  userType: string;
+  lastLoginAt?: string;
+  createdAt?: string;
+  totalRegistrations?: number;
+  completedCount?: number;
+  registrations?: TrainingRegistrationItem[];
 }
 
 export type GalleryCategory = 'TRAINING' | 'MACHINES' | 'EVENTS' | 'SERVICES';

@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiSuccessResponse } from '../../shared/models/api-response.model';
+import { TraineeProfileItem } from '../../shared/models/domain.models';
 
 export interface AuthUser {
   userId: string;
@@ -41,6 +42,12 @@ export class AuthService {
   readonly user = this._user.asReadonly();
   readonly isAuthenticated = computed(() => Boolean(this._accessToken() && this._user()));
   readonly isSuperAdmin = computed(() => this._user()?.roles.includes('SUPER_ADMIN') ?? false);
+  readonly isTrainee = computed(() => this._user()?.userType === 'TRAINEE');
+  readonly isStaff = computed(() => Boolean(this._user() && this._user()?.userType !== 'TRAINEE'));
+  readonly isAdminOrSuperAdmin = computed(() => {
+    const roles = this._user()?.roles ?? [];
+    return roles.includes('SUPER_ADMIN') || roles.includes('ADMIN');
+  });
 
   login(email: string, password: string): Observable<AuthUser> {
     return this.http
@@ -52,6 +59,69 @@ export class AuthService {
       .pipe(
         tap((res) => this.persistSession(res.data)),
         map((res) => res.data.user),
+      );
+  }
+
+  traineeSignup(payload: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    password: string;
+    highestQualification?: string;
+    companyOrOrganization?: string;
+    ndtExperienceYears?: number;
+    city?: string;
+    state?: string;
+    address?: string;
+  }): Observable<AuthUser> {
+    return this.http
+      .post<ApiSuccessResponse<LoginPayload>>(`${this.baseUrl}/trainee/signup`, payload, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap((res) => this.persistSession(res.data)),
+        map((res) => res.data.user),
+      );
+  }
+
+  traineeLogin(email: string, password: string): Observable<AuthUser> {
+    return this.http
+      .post<ApiSuccessResponse<LoginPayload>>(
+        `${this.baseUrl}/trainee/login`,
+        { email, password },
+        { withCredentials: true },
+      )
+      .pipe(
+        tap((res) => this.persistSession(res.data)),
+        map((res) => res.data.user),
+      );
+  }
+
+  getTraineeProfile(): Observable<ApiSuccessResponse<TraineeProfileItem>> {
+    return this.http.get<ApiSuccessResponse<TraineeProfileItem>>(`${this.baseUrl}/trainee/profile`);
+  }
+
+  updateTraineeProfile(
+    payload: Partial<TraineeProfileItem>,
+  ): Observable<ApiSuccessResponse<TraineeProfileItem>> {
+    return this.http
+      .patch<ApiSuccessResponse<TraineeProfileItem>>(`${this.baseUrl}/trainee/profile`, payload)
+      .pipe(
+        tap((res) => {
+          const current = this._user();
+          if (current && res.data) {
+            const updated: AuthUser = {
+              ...current,
+              firstName: res.data.firstName,
+              lastName: res.data.lastName,
+            };
+            this._user.set(updated);
+            if (isPlatformBrowser(this.platformId)) {
+              sessionStorage.setItem(USER_KEY, JSON.stringify(updated));
+            }
+          }
+        }),
       );
   }
 
@@ -73,7 +143,8 @@ export class AuthService {
       );
   }
 
-  logout(): Observable<void> {
+  logout(redirectTo?: string): Observable<void> {
+    const targetRoute = redirectTo ?? (this.isTrainee() ? '/training/login' : '/admin/login');
     const storedRefresh = this.readStorage(REFRESH_TOKEN_KEY);
     return this.http
       .post<ApiSuccessResponse<null>>(
@@ -85,7 +156,7 @@ export class AuthService {
         catchError(() => of(null)),
         tap(() => {
           this.clearSession();
-          void this.router.navigate(['/admin/login']);
+          void this.router.navigate([targetRoute]);
         }),
         map(() => undefined),
       );

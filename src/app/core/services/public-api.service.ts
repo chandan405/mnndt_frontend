@@ -17,6 +17,7 @@ import {
   TestimonialItem,
   TrainingBatchItem,
   TrainingCourseItem,
+  TrainingRegistrationItem,
 } from '../../shared/models/domain.models';
 
 export interface SubmitEnquiryPayload {
@@ -182,6 +183,27 @@ export class PublicApiService {
       `${this.baseUrl}/training/registrations`,
       payload,
     );
+  }
+
+  getMyTrainingRegistrations(): Observable<ApiSuccessResponse<TrainingRegistrationItem[]>> {
+    return this.http.get<ApiSuccessResponse<TrainingRegistrationItem[]>>(
+      `${this.baseUrl}/training/portal/registrations`,
+    );
+  }
+
+  submitTraineeRegistration(
+    payload: SubmitTrainingRegistrationPayload,
+  ): Observable<ApiSuccessResponse<{ registrationNumber: string; status: string }>> {
+    return this.http.post<ApiSuccessResponse<{ registrationNumber: string; status: string }>>(
+      `${this.baseUrl}/training/portal/registrations`,
+      payload,
+    );
+  }
+
+  downloadMyCertificate(registrationId: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/training/portal/registrations/${registrationId}/certificate`, {
+      responseType: 'blob',
+    });
   }
 
   submitEnquiry(

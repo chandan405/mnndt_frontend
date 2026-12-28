@@ -57,16 +57,19 @@ export class AdminGalleryPage implements OnInit {
   }
 
   protected onFileSelected(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
     if (!file) return;
     this.uploading.set(true);
     this.adminApi.uploadMediaDirect(file, 'PROJECT', this.form.title || file.name).subscribe({
       next: (res) => {
+        input.value = '';
         this.form.imageUrl = res.data.url;
         this.uploading.set(false);
         this.toast.success('Image Uploaded', file.name);
       },
       error: () => {
+        input.value = '';
         this.uploading.set(false);
         this.toast.error('Upload Failed', 'Ensure image is JPG/PNG/WebP under 10MB.');
       },

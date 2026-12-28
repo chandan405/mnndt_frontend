@@ -6,6 +6,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
+    path: 'training/profile',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: 'ndt-services/:slug',
     renderMode: RenderMode.Server,
   },
@@ -15,10 +19,6 @@ export const serverRoutes: ServerRoute[] = [
   },
   {
     path: 'training/course/:slug',
-    renderMode: RenderMode.Server,
-  },
-  {
-    path: 'projects/:slug',
     renderMode: RenderMode.Server,
   },
   {

@@ -33,6 +33,15 @@
         + Add Registration
       </button>
     }
+    @if (tab() === 'trainees' && authService.isAdminOrSuperAdmin()) {
+      <button
+        type="button"
+        (click)="openCreateTraineeModal()"
+        class="rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover"
+      >
+        + Create Trainee
+      </button>
+    }
   </div>
 
   @if (loading()) {
@@ -177,14 +186,25 @@
             </td>
             <td class="px-4 py-3 text-xs">{{ reg.highestQualification }}</td>
             <td class="px-4 py-3">
-              <span class="rounded bg-brand-navy/10 px-2 py-0.5 text-xs font-semibold text-brand-navy">
+              <span
+                class="rounded px-2 py-0.5 text-xs font-semibold"
+                [class.bg-emerald-100]="reg.status === 'COMPLETED' || reg.status === 'CONFIRMED'"
+                [class.text-emerald-800]="reg.status === 'COMPLETED' || reg.status === 'CONFIRMED'"
+                [class.bg-brand-navy/10]="reg.status !== 'COMPLETED' && reg.status !== 'CONFIRMED'"
+                [class.text-brand-navy]="reg.status !== 'COMPLETED' && reg.status !== 'CONFIRMED'"
+              >
                 {{ reg.status }}
               </span>
+              @if (reg.certificateNumber) {
+                <div class="mt-1 text-[11px] font-bold text-brand-orange">
+                  {{ reg.certificateNumber }}
+                </div>
+              }
             </td>
             <td class="px-4 py-3">
-              @if (authService.hasAnyPermission(['training.review', 'training.manage'])) {
+              @if (authService.hasAnyPermission(['training.review', 'training.manage']) || authService.isAdminOrSuperAdmin()) {
                 <div class="flex flex-wrap gap-1.5">
-                  @if (reg.status !== 'CONFIRMED' && authService.hasPermission('training.review')) {
+                  @if (reg.status !== 'CONFIRMED' && reg.status !== 'COMPLETED' && authService.hasPermission('training.review')) {
                     <button
                       type="button"
                       (click)="review(reg._id, 'CONFIRMED')"
@@ -193,7 +213,31 @@
                       Confirm
                     </button>
                   }
-                  @if (reg.status !== 'REJECTED' && authService.hasPermission('training.review')) {
+                  @if (
+                    reg.status !== 'COMPLETED' &&
+                    reg.status !== 'REJECTED' &&
+                    reg.status !== 'CANCELLED' &&
+                    authService.hasPermission('training.review')
+                  ) {
+                    <button
+                      type="button"
+                      (click)="openCompleteModal(reg)"
+                      class="rounded bg-brand-navy px-2 py-1 text-xs font-semibold text-white hover:opacity-90"
+                    >
+                      Mark Completed
+                    </button>
+                  }
+                  @if (reg.status === 'COMPLETED' && reg.certificateIssued && authService.isAdminOrSuperAdmin()) {
+                    <button
+                      type="button"
+                      [disabled]="downloadingCertId() === reg._id"
+                      (click)="downloadCertificateAsAdmin(reg)"
+                      class="rounded bg-brand-orange px-2 py-1 text-xs font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+                    >
+                      {{ downloadingCertId() === reg._id ? 'Preparing...' : 'Download Certificate' }}
+                    </button>
+                  }
+                  @if (reg.status !== 'REJECTED' && reg.status !== 'COMPLETED' && authService.hasPermission('training.review')) {
                     <button
                       type="button"
                       (click)="review(reg._id, 'REJECTED')"
@@ -222,6 +266,75 @@
               } @else {
                 <span class="text-[11px] text-brand-slate">Read only</span>
               }
+            </td>
+          </tr>
+        }
+      </malla-data-table>
+    }
+
+    @if (tab() === 'trainees') {
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <input
+          type="search"
+          [ngModel]="traineeSearch()"
+          (ngModelChange)="traineeSearch.set($event)"
+          placeholder="Search trainees by name, email, phone, organization, or qualification..."
+          class="w-full max-w-md rounded-md border border-brand-border bg-white px-3 py-2 text-xs text-brand-charcoal focus:border-brand-navy focus:outline-none"
+        />
+        <p class="text-xs text-brand-slate">
+          Showing {{ filteredTrainees().length }} of {{ trainees().length }} registered trainees
+        </p>
+      </div>
+
+      <malla-data-table
+        [columns]="[
+          { key: 'name', label: 'Trainee' },
+          { key: 'qual', label: 'Qualification & Org' },
+          { key: 'location', label: 'Location' },
+          { key: 'courses', label: 'Enrollments / Completed' },
+          { key: 'status', label: 'Status' },
+          { key: 'action', label: 'Details' }
+        ]"
+        [empty]="filteredTrainees().length === 0"
+      >
+        @for (t of filteredTrainees(); track t._id) {
+          <tr>
+            <td class="px-4 py-3">
+              <p class="font-semibold text-brand-navy">{{ t.firstName }} {{ t.lastName }}</p>
+              <p class="text-xs text-brand-slate">{{ t.email }} • {{ t.phone || '—' }}</p>
+            </td>
+            <td class="px-4 py-3 text-xs">
+              <div class="font-medium text-brand-charcoal">{{ t.highestQualification || '—' }}</div>
+              <div class="text-[11px] text-brand-slate">
+                {{ t.companyOrOrganization || 'Individual' }} • {{ t.ndtExperienceYears ?? 0 }} yr exp
+              </div>
+            </td>
+            <td class="px-4 py-3 text-xs text-brand-slate">
+              {{ t.city || '—' }}{{ t.state ? ', ' + t.state : '' }}
+            </td>
+            <td class="px-4 py-3 text-xs">
+              <span class="font-semibold text-brand-navy">{{ t.totalRegistrations ?? 0 }}</span> enrolled •
+              <span class="font-semibold text-emerald-700">{{ t.completedCount ?? 0 }}</span> certified
+            </td>
+            <td class="px-4 py-3">
+              <span
+                class="rounded px-2 py-0.5 text-[11px] font-semibold"
+                [class.bg-emerald-100]="t.status === 'ACTIVE'"
+                [class.text-emerald-800]="t.status === 'ACTIVE'"
+                [class.bg-slate-200]="t.status !== 'ACTIVE'"
+                [class.text-slate-700]="t.status !== 'ACTIVE'"
+              >
+                {{ t.status }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <button
+                type="button"
+                (click)="openTraineeDetails(t)"
+                class="rounded border border-brand-border bg-brand-surface px-3 py-1.5 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+              >
+                View Details
+              </button>
             </td>
           </tr>
         }
@@ -779,6 +892,7 @@
             <option value="UNDER_REVIEW">UNDER_REVIEW</option>
             <option value="APPROVED">APPROVED</option>
             <option value="CONFIRMED">CONFIRMED</option>
+            <option value="COMPLETED">COMPLETED</option>
             <option value="REJECTED">REJECTED</option>
             <option value="CANCELLED">CANCELLED</option>
           </select>
@@ -861,4 +975,378 @@
     (confirmed)="executeDeleteRegistration()"
     (cancelled)="deletingReg.set(null)"
   />
+
+  <!-- Mark Training Completed & Issue Certificate Modal -->
+  <malla-modal
+    [open]="!!completingReg()"
+    title="Complete Training & Issue Certificate"
+    (closed)="completingReg.set(null)"
+  >
+    @if (completingReg(); as reg) {
+      <form (ngSubmit)="submitCompletion()" class="space-y-3 text-xs">
+        <div class="rounded border border-brand-border bg-brand-surface p-3">
+          <p class="font-bold text-brand-navy">{{ reg.candidateName }} ({{ reg.registrationNumber }})</p>
+          <p class="text-brand-slate">{{ courseLabel(reg.courseId) }} • {{ batchLabel(reg.batchId) }}</p>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block font-semibold text-brand-navy">Completion Date</label>
+            <input
+              name="completedAt"
+              type="date"
+              [(ngModel)]="completeForm.completedAt"
+              class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-brand-navy">
+              Certificate Number (optional)
+            </label>
+            <input
+              name="certificateNumber"
+              [(ngModel)]="completeForm.certificateNumber"
+              placeholder="Auto-generated (MNDT-CERT-...)"
+              class="w-full rounded border border-brand-border px-3 py-2 text-sm uppercase"
+            />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Certificate Remarks</label>
+          <textarea
+            name="certificateRemarks"
+            rows="2"
+            [(ngModel)]="completeForm.certificateRemarks"
+            placeholder="Optional completion notes..."
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            (click)="completingReg.set(null)"
+            class="rounded border border-brand-border px-4 py-2 font-semibold text-brand-charcoal"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            [disabled]="completeSaving()"
+            class="rounded bg-brand-orange px-5 py-2 font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+          >
+            {{ completeSaving() ? 'Issuing Certificate...' : 'Complete & Issue Certificate' }}
+          </button>
+        </div>
+      </form>
+    }
+  </malla-modal>
+
+  <!-- Trainee Details Modal -->
+  <malla-modal
+    [open]="!!viewingTrainee()"
+    title="Trainee Profile & Training History"
+    (closed)="viewingTrainee.set(null)"
+  >
+    @if (viewingTrainee(); as trainee) {
+      <div class="space-y-4 text-xs">
+        <div class="grid gap-3 rounded border border-brand-border bg-brand-surface p-4 sm:grid-cols-2">
+          <div>
+            <p class="text-[11px] font-semibold text-brand-slate uppercase">Full Name</p>
+            <p class="text-sm font-bold text-brand-navy">{{ trainee.firstName }} {{ trainee.lastName }}</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-brand-slate uppercase">Email & Phone</p>
+            <p class="font-medium text-brand-charcoal">{{ trainee.email }}</p>
+            <p class="text-brand-slate">{{ trainee.phone || '—' }}</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-brand-slate uppercase">Qualification & Experience</p>
+            <p class="font-medium text-brand-charcoal">
+              {{ trainee.highestQualification || '—' }} ({{ trainee.ndtExperienceYears ?? 0 }} yrs)
+            </p>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold text-brand-slate uppercase">Organization & Location</p>
+            <p class="font-medium text-brand-charcoal">{{ trainee.companyOrOrganization || 'Individual' }}</p>
+            <p class="text-brand-slate">
+              {{ trainee.city || '—' }}{{ trainee.state ? ', ' + trainee.state : '' }}
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="mb-2 font-display text-sm font-bold text-brand-navy">
+            Registered Courses & Certificates ({{ trainee.registrations?.length ?? 0 }})
+          </h3>
+          @if (!trainee.registrations || trainee.registrations.length === 0) {
+            <p class="rounded border border-brand-border bg-white p-4 text-center text-brand-slate">
+              This trainee has not enrolled in any batch yet.
+            </p>
+          } @else {
+            <div class="space-y-2">
+              @for (reg of trainee.registrations; track reg._id) {
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded border border-brand-border bg-white p-3">
+                  <div>
+                    <p class="font-bold text-brand-navy">
+                      {{ courseLabel(reg.courseId) }}
+                      <span class="ml-1.5 rounded bg-brand-navy/10 px-1.5 py-0.5 text-[10px]">
+                        {{ reg.status }}
+                      </span>
+                    </p>
+                    <p class="text-[11px] text-brand-slate">
+                      {{ reg.registrationNumber }} • Batch {{ batchLabel(reg.batchId) }}
+                    </p>
+                    @if (reg.certificateNumber) {
+                      <p class="mt-0.5 text-[11px] font-bold text-brand-orange">
+                        Certificate: {{ reg.certificateNumber }}
+                        @if (reg.completedAt) {
+                          ({{ reg.completedAt | date: 'mediumDate' }})
+                        }
+                      </p>
+                    }
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    @if (
+                      reg.status !== 'COMPLETED' &&
+                      reg.status !== 'REJECTED' &&
+                      reg.status !== 'CANCELLED' &&
+                      authService.hasPermission('training.review')
+                    ) {
+                      <button
+                        type="button"
+                        (click)="openCompleteModal(reg)"
+                        class="rounded bg-brand-navy px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
+                      >
+                        Mark Completed
+                      </button>
+                    }
+                    @if (reg.status === 'COMPLETED' && reg.certificateIssued && authService.isAdminOrSuperAdmin()) {
+                      <button
+                        type="button"
+                        [disabled]="downloadingCertId() === reg._id"
+                        (click)="downloadCertificateAsAdmin(reg)"
+                        class="rounded bg-brand-orange px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+                      >
+                        {{ downloadingCertId() === reg._id ? 'Preparing...' : 'Download Certificate (PDF)' }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </malla-modal>
+
+  <!-- Create Trainee Account Modal (Admin / Super Admin only) -->
+  <malla-modal
+    [open]="traineeModalOpen()"
+    title="Create Trainee Account"
+    (closed)="closeCreateTraineeModal()"
+  >
+    <form (ngSubmit)="saveAdminTrainee()" class="space-y-3 text-xs" novalidate>
+      @if (traineeFormError()) {
+        <div
+          class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+          role="alert"
+        >
+          {{ traineeFormError() }}
+        </div>
+      }
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">First Name *</label>
+          <input
+            name="trFirstName"
+            [(ngModel)]="traineeForm.firstName"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="traineeSubmitted() && getTraineeFieldErrors()['firstName']"
+            [class.border-brand-border]="!(traineeSubmitted() && getTraineeFieldErrors()['firstName'])"
+          />
+          @if (traineeSubmitted() && getTraineeFieldErrors()['firstName']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">
+              {{ getTraineeFieldErrors()['firstName'] }}
+            </p>
+          }
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Last Name *</label>
+          <input
+            name="trLastName"
+            [(ngModel)]="traineeForm.lastName"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="traineeSubmitted() && getTraineeFieldErrors()['lastName']"
+            [class.border-brand-border]="!(traineeSubmitted() && getTraineeFieldErrors()['lastName'])"
+          />
+          @if (traineeSubmitted() && getTraineeFieldErrors()['lastName']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">
+              {{ getTraineeFieldErrors()['lastName'] }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Email Address *</label>
+          <input
+            name="trEmail"
+            type="email"
+            [(ngModel)]="traineeForm.email"
+            placeholder="trainee@example.com"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="traineeSubmitted() && getTraineeFieldErrors()['email']"
+            [class.border-brand-border]="!(traineeSubmitted() && getTraineeFieldErrors()['email'])"
+          />
+          @if (traineeSubmitted() && getTraineeFieldErrors()['email']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">
+              {{ getTraineeFieldErrors()['email'] }}
+            </p>
+          }
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Phone *</label>
+          <input
+            name="trPhone"
+            [(ngModel)]="traineeForm.phone"
+            placeholder="+91 97778 54338"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="traineeSubmitted() && getTraineeFieldErrors()['phone']"
+            [class.border-brand-border]="!(traineeSubmitted() && getTraineeFieldErrors()['phone'])"
+          />
+          @if (traineeSubmitted() && getTraineeFieldErrors()['phone']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">
+              {{ getTraineeFieldErrors()['phone'] }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Password *</label>
+          <div class="relative">
+            <input
+              name="trPassword"
+              [type]="showTraineePassword() ? 'text' : 'password'"
+              [(ngModel)]="traineeForm.password"
+              class="w-full rounded border px-3 py-2 pr-12 text-sm"
+              [class.border-red-500]="traineeSubmitted() && getTraineeFieldErrors()['password']"
+              [class.border-brand-border]="!(traineeSubmitted() && getTraineeFieldErrors()['password'])"
+            />
+            <button
+              type="button"
+              (click)="showTraineePassword.set(!showTraineePassword())"
+              class="absolute inset-y-0 right-2 text-[11px] font-semibold text-brand-navy"
+            >
+              {{ showTraineePassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (traineeSubmitted() && getTraineeFieldErrors()['password']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">
+              {{ getTraineeFieldErrors()['password'] }}
+            </p>
+          }
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Confirm Password *</label>
+          <input
+            name="trConfirmPassword"
+            [type]="showTraineePassword() ? 'text' : 'password'"
+            [(ngModel)]="traineeForm.confirmPassword"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="traineeSubmitted() && getTraineeFieldErrors()['confirmPassword']"
+            [class.border-brand-border]="
+              !(traineeSubmitted() && getTraineeFieldErrors()['confirmPassword'])
+            "
+          />
+          @if (traineeSubmitted() && getTraineeFieldErrors()['confirmPassword']) {
+            <p class="mt-1 text-[11px] font-medium text-red-600">
+              {{ getTraineeFieldErrors()['confirmPassword'] }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <ul class="grid grid-cols-2 gap-1 rounded border border-brand-border bg-brand-surface p-2.5 text-[11px]">
+        @for (rule of passwordRules; track rule.label) {
+          <li
+            [class.text-emerald-700]="rule.test(traineeForm.password)"
+            [class.font-semibold]="rule.test(traineeForm.password)"
+            [class.text-brand-slate]="!rule.test(traineeForm.password)"
+          >
+            {{ rule.test(traineeForm.password) ? '✓' : '○' }} {{ rule.label }}
+          </li>
+        }
+      </ul>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Highest Qualification</label>
+          <input
+            name="trQual"
+            [(ngModel)]="traineeForm.highestQualification"
+            placeholder="e.g. B.Tech Mechanical"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Organization / Company</label>
+          <input
+            name="trOrg"
+            [(ngModel)]="traineeForm.companyOrOrganization"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Experience (Years)</label>
+          <input
+            name="trExp"
+            type="number"
+            min="0"
+            [(ngModel)]="traineeForm.ndtExperienceYears"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">City</label>
+          <input
+            name="trCity"
+            [(ngModel)]="traineeForm.city"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">State</label>
+          <input
+            name="trState"
+            [(ngModel)]="traineeForm.state"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3">
+        <button
+          type="button"
+          (click)="closeCreateTraineeModal()"
+          class="rounded border border-brand-border px-4 py-2 font-semibold text-brand-navy"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="traineeSaving()"
+          class="rounded bg-brand-orange px-4 py-2 font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+        >
+          {{ traineeSaving() ? 'Creating...' : 'Create Trainee Account' }}
+        </button>
+      </div>
+    </form>
+  </malla-modal>
 </div>

@@ -36,15 +36,10 @@ export class AboutPage implements OnInit {
     { key: 'company-profile', label: 'Company Profile', imageUrl: '/images/image-869.jpg' },
     {
       key: 'vision-mission',
-      label: 'Vision & Mission',
+      label: 'Our Vision',
       imageUrl: '/images/what-is-non-destructive-testing.jpg',
     },
     { key: 'leadership', label: 'Leadership', imageUrl: '/assets/images/gallery/industrial-event.jpg' },
-    {
-      key: 'our-team',
-      label: 'Our Team',
-      imageUrl: '/assets/images/gallery/field-inspection-service.jpg',
-    },
     {
       key: 'quality-policy',
       label: 'Quality Policy',

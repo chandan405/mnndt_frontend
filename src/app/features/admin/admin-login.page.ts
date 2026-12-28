@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -22,6 +23,7 @@ export class AdminLoginPage implements OnInit {
   protected readonly loading = signal(false);
   protected readonly forgotMode = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly showDemoHint = !environment.production;
 
   protected readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -63,6 +65,10 @@ export class AdminLoginPage implements OnInit {
         this.errorMessage.set(err.error?.message ?? 'Invalid credentials');
       },
     });
+  }
+
+  protected fillDemoAdmin(email: string): void {
+    this.loginForm.patchValue({ email, password: 'MallaNdt@Admin2026!' });
   }
 
   protected onForgot(): void {

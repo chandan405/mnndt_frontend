@@ -17,6 +17,7 @@ import {
   RoleItem,
   ServiceItem,
   TeamMemberItem,
+  TraineeProfileItem,
   TrainingBatchItem,
   TrainingCourseItem,
   TrainingRegistrationItem,
@@ -319,6 +320,55 @@ export class AdminApiService {
     );
   }
 
+  completeTrainingRegistration(
+    id: string,
+    payload: { completedAt?: string; certificateNumber?: string; certificateRemarks?: string },
+  ): Observable<ApiSuccessResponse<TrainingRegistrationItem>> {
+    return this.http.patch<ApiSuccessResponse<TrainingRegistrationItem>>(
+      `${this.baseUrl}/training/registrations/${id}/complete`,
+      payload,
+    );
+  }
+
+  downloadAdminCertificate(registrationId: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/training/registrations/${registrationId}/certificate`, {
+      responseType: 'blob',
+    });
+  }
+
+  getAdminTrainees(search?: string): Observable<ApiSuccessResponse<TraineeProfileItem[]>> {
+    let params = new HttpParams().set('limit', 100);
+    if (search?.trim()) params = params.set('search', search.trim());
+    return this.http.get<ApiSuccessResponse<TraineeProfileItem[]>>(
+      `${this.baseUrl}/training/trainees`,
+      { params },
+    );
+  }
+
+  getAdminTraineeById(id: string): Observable<ApiSuccessResponse<TraineeProfileItem>> {
+    return this.http.get<ApiSuccessResponse<TraineeProfileItem>>(
+      `${this.baseUrl}/training/trainees/${id}`,
+    );
+  }
+
+  createAdminTrainee(payload: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    password: string;
+    highestQualification?: string;
+    companyOrOrganization?: string;
+    ndtExperienceYears?: number;
+    city?: string;
+    state?: string;
+  }): Observable<ApiSuccessResponse<TraineeProfileItem>> {
+    return this.http.post<ApiSuccessResponse<TraineeProfileItem>>(
+      `${this.baseUrl}/training/trainees`,
+      payload,
+    );
+  }
+
   // Media, Users, Roles, Reports, Audit Logs, Settings
   getMedia(): Observable<ApiSuccessResponse<Array<Record<string, unknown>>>> {
     return this.http.get<ApiSuccessResponse<Array<Record<string, unknown>>>>(`${this.baseUrl}/media`);
@@ -349,6 +399,10 @@ export class AdminApiService {
       `${this.baseUrl}/media/upload`,
       formData,
     );
+  }
+
+  deleteMedia(id: string): Observable<ApiSuccessResponse<null>> {
+    return this.http.delete<ApiSuccessResponse<null>>(`${this.baseUrl}/media/${id}`);
   }
 
   getGallery(category?: GalleryCategory): Observable<ApiSuccessResponse<GalleryItem[]>> {

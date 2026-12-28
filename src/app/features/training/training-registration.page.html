@@ -155,7 +155,16 @@
         @if (uploadedDocs().length > 0) {
           <ul class="mt-2 space-y-1 text-xs text-emerald-700">
             @for (doc of uploadedDocs(); track doc.mediaAssetId) {
-              <li>✓ Attached: {{ doc.originalFileName }}</li>
+              <li class="flex items-center justify-between gap-2 rounded bg-white px-2.5 py-1 border border-brand-border">
+                <span>✓ Attached: {{ doc.originalFileName }}</span>
+                <button
+                  type="button"
+                  (click)="removeDocument(doc.mediaAssetId)"
+                  class="text-[11px] font-semibold text-red-600 hover:underline"
+                >
+                  Delete
+                </button>
+              </li>
             }
           </ul>
         }

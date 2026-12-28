@@ -7,7 +7,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.accessToken();
 
-  const isAuthEndpoint = req.url.includes('/auth/login') || req.url.includes('/auth/refresh');
+  const isAuthEndpoint =
+    req.url.includes('/auth/login') ||
+    req.url.includes('/auth/trainee/login') ||
+    req.url.includes('/auth/trainee/signup') ||
+    req.url.includes('/auth/refresh');
   const authReq =
     token && !isAuthEndpoint
       ? req.clone({

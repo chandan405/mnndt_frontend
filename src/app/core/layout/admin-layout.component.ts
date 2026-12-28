@@ -27,6 +27,11 @@ const ADMIN_NAV_LINKS: AdminNavLink[] = [
     route: '/admin/training/registrations',
     permission: 'training.read',
   },
+  {
+    label: 'Trainees',
+    route: '/admin/training/trainees',
+    permission: 'training.read',
+  },
   { label: 'NDT Services', route: '/admin/ndt-services', permission: 'ndt.read' },
   { label: 'Services & TPI', route: '/admin/services', permission: 'services.read' },
   { label: 'Industries', route: '/admin/industries', permission: 'industries.read' },

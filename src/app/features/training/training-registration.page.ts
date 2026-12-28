@@ -3,6 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
 import { PublicApiService } from '../../core/services/public-api.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -18,6 +19,7 @@ import { TrainingBatchItem, TrainingCourseItem } from '../../shared/models/domai
 export class TrainingRegistrationPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
   private readonly publicApi = inject(PublicApiService);
   private readonly seo = inject(SeoService);
   private readonly toast = inject(ToastService);
@@ -77,6 +79,24 @@ export class TrainingRegistrationPage implements OnInit {
         this.form.patchValue({ batchId: bid });
       }
     });
+
+    if (this.authService.isTrainee()) {
+      this.authService
+        .getTraineeProfile()
+        .pipe(catchError(() => of(null)))
+        .subscribe((res) => {
+          const p = res?.data;
+          if (!p) return;
+          this.form.patchValue({
+            candidateName: `${p.firstName} ${p.lastName}`.trim(),
+            email: p.email,
+            phone: p.phone ?? '',
+            highestQualification: p.highestQualification ?? '',
+            companyOrOrganization: p.companyOrOrganization ?? '',
+            ndtExperienceYears: p.ndtExperienceYears ?? 0,
+          });
+        });
+    }
   }
 
   protected onCourseChange(): void {
@@ -97,6 +117,7 @@ export class TrainingRegistrationPage implements OnInit {
       })
       .subscribe({
         next: (res) => {
+          input.value = '';
           this.uploadedDocs.update((docs) => [
             ...docs,
             {
@@ -108,9 +129,14 @@ export class TrainingRegistrationPage implements OnInit {
           this.toast.success('Document Attached', file.name);
         },
         error: () => {
+          input.value = '';
           this.toast.error('Upload Validation Failed', 'Ensure file is under 10MB and PDF/image.');
         },
       });
+  }
+
+  protected removeDocument(mediaAssetId: string): void {
+    this.uploadedDocs.update((docs) => docs.filter((d) => d.mediaAssetId !== mediaAssetId));
   }
 
   protected onSubmit(): void {
@@ -125,21 +151,24 @@ export class TrainingRegistrationPage implements OnInit {
     this.submitting.set(true);
     this.errorMessage.set(null);
     const v = this.form.getRawValue();
+    const payload = {
+      courseId: v.courseId,
+      batchId: v.batchId,
+      candidateName: v.candidateName,
+      email: v.email,
+      phone: v.phone,
+      highestQualification: v.highestQualification,
+      companyOrOrganization: v.companyOrOrganization || undefined,
+      ndtExperienceYears: Number(v.ndtExperienceYears) || 0,
+      disclaimerAccepted: v.disclaimerAccepted,
+      documents: this.uploadedDocs(),
+    };
 
-    this.publicApi
-      .submitTrainingRegistration({
-        courseId: v.courseId,
-        batchId: v.batchId,
-        candidateName: v.candidateName,
-        email: v.email,
-        phone: v.phone,
-        highestQualification: v.highestQualification,
-        companyOrOrganization: v.companyOrOrganization || undefined,
-        ndtExperienceYears: Number(v.ndtExperienceYears) || 0,
-        disclaimerAccepted: v.disclaimerAccepted,
-        documents: this.uploadedDocs(),
-      })
-      .subscribe({
+    const request$ = this.authService.isTrainee()
+      ? this.publicApi.submitTraineeRegistration(payload)
+      : this.publicApi.submitTrainingRegistration(payload);
+
+    request$.subscribe({
         next: (res) => {
           this.submitting.set(false);
           this.registrationNumber.set(res.data.registrationNumber);

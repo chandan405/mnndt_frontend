@@ -267,16 +267,20 @@ export class AdminCatalogPage implements OnInit {
   }
 
   protected uploadTeamFormPhoto(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
     if (!file) return;
     const alt = this.teamForm.fullName.trim() || 'Team Member Photo';
     this.adminApi.uploadMediaDirect(file, 'TEAM', alt).subscribe({
       next: (res) => {
+        input.value = '';
         this.teamForm.photoUrl = res.data.url;
         this.toast.success('Photo Uploaded', file.name);
       },
-      error: (err: { error?: { message?: string } }) =>
-        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.'),
+      error: (err: { error?: { message?: string } }) => {
+        input.value = '';
+        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.');
+      },
     });
   }
 
@@ -362,10 +366,12 @@ export class AdminCatalogPage implements OnInit {
   }
 
   protected uploadNdtImage(item: NdtServiceItem, event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
     if (!file) return;
     this.adminApi.uploadMediaDirect(file, 'SERVICE', item.title).subscribe({
       next: (res) => {
+        input.value = '';
         this.adminApi.updateNdtService(item._id, { heroImageUrl: res.data.url }).subscribe({
           next: () => {
             this.toast.success('Service Image Updated', item.code);
@@ -375,16 +381,31 @@ export class AdminCatalogPage implements OnInit {
             this.toast.error('Update Failed', err.error?.message ?? 'Could not save image URL.'),
         });
       },
+      error: (err: { error?: { message?: string } }) => {
+        input.value = '';
+        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.');
+      },
+    });
+  }
+
+  protected removeNdtImage(item: NdtServiceItem): void {
+    this.adminApi.updateNdtService(item._id, { heroImageUrl: '' }).subscribe({
+      next: () => {
+        this.toast.success('Image Removed', `${item.code} image deleted. Upload a new one anytime.`);
+        this.loadSection('ndt');
+      },
       error: (err: { error?: { message?: string } }) =>
-        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.'),
+        this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete image.'),
     });
   }
 
   protected uploadServiceImage(srv: ServiceItem, event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
     if (!file) return;
     this.adminApi.uploadMediaDirect(file, 'SERVICE', srv.title).subscribe({
       next: (res) => {
+        input.value = '';
         this.adminApi.updateService(srv._id, { heroImageUrl: res.data.url }).subscribe({
           next: () => {
             this.toast.success('Service Image Updated', srv.title);
@@ -394,16 +415,31 @@ export class AdminCatalogPage implements OnInit {
             this.toast.error('Update Failed', err.error?.message ?? 'Could not save image URL.'),
         });
       },
+      error: (err: { error?: { message?: string } }) => {
+        input.value = '';
+        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.');
+      },
+    });
+  }
+
+  protected removeServiceImage(srv: ServiceItem): void {
+    this.adminApi.updateService(srv._id, { heroImageUrl: '' }).subscribe({
+      next: () => {
+        this.toast.success('Image Removed', `${srv.title} image deleted. Upload a new one anytime.`);
+        this.loadSection('services');
+      },
       error: (err: { error?: { message?: string } }) =>
-        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.'),
+        this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete image.'),
     });
   }
 
   protected uploadClientLogo(client: ClientItem, event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
     if (!file) return;
     this.adminApi.uploadMediaDirect(file, 'CLIENT', client.name).subscribe({
       next: (res) => {
+        input.value = '';
         this.adminApi.updateClient(client._id, { logoUrl: res.data.url }).subscribe({
           next: () => {
             this.toast.success('Client Logo Uploaded', client.name);
@@ -413,8 +449,21 @@ export class AdminCatalogPage implements OnInit {
             this.toast.error('Update Failed', err.error?.message ?? 'Could not save client logo.'),
         });
       },
+      error: (err: { error?: { message?: string } }) => {
+        input.value = '';
+        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.');
+      },
+    });
+  }
+
+  protected removeClientLogo(client: ClientItem): void {
+    this.adminApi.updateClient(client._id, { logoUrl: '' }).subscribe({
+      next: () => {
+        this.toast.success('Logo Removed', `${client.name} logo deleted. Upload a new one anytime.`);
+        this.loadSection('clients');
+      },
       error: (err: { error?: { message?: string } }) =>
-        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.'),
+        this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete logo.'),
     });
   }
 }

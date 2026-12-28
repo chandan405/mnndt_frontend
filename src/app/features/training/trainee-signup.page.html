@@ -1,0 +1,259 @@
+<section class="relative overflow-hidden bg-brand-navy py-14 text-white">
+  <img
+    src="/images/2020-12-03_NDT-inspection.jpg"
+    alt=""
+    aria-hidden="true"
+    class="absolute inset-0 h-full w-full object-cover object-center opacity-25"
+  />
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <p class="text-xs font-bold tracking-widest text-brand-orange uppercase">Malla NDT Training Portal</p>
+    <h1 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Create Trainee Profile</h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-200">
+      Sign up to manage your NDT training profile, view linked course registrations, and download certificates upon completion.
+    </p>
+  </div>
+</section>
+
+<section class="bg-brand-surface py-12">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6">
+    <form
+      (ngSubmit)="onSubmit()"
+      class="space-y-6 rounded-lg border border-brand-border bg-white p-8 shadow-sm"
+      novalidate
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border pb-4">
+        <div>
+          <h2 class="font-display text-xl font-bold text-brand-navy">Trainee Registration Details</h2>
+          <p class="text-xs text-brand-slate">
+            Already have a trainee account?
+            <a routerLink="/training/login" class="font-semibold text-brand-orange hover:underline">
+              Sign in here
+            </a>
+          </p>
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">First Name *</label>
+          <input
+            name="firstName"
+            [ngModel]="firstName()"
+            (ngModelChange)="firstName.set($event)"
+            placeholder="First name"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="submitted() && fieldErrors()['firstName']"
+            [class.border-brand-border]="!(submitted() && fieldErrors()['firstName'])"
+          />
+          @if (submitted() && fieldErrors()['firstName']) {
+            <p class="mt-1 text-[11px] text-red-600">{{ fieldErrors()['firstName'] }}</p>
+          }
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">Last Name *</label>
+          <input
+            name="lastName"
+            [ngModel]="lastName()"
+            (ngModelChange)="lastName.set($event)"
+            placeholder="Last name"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="submitted() && fieldErrors()['lastName']"
+            [class.border-brand-border]="!(submitted() && fieldErrors()['lastName'])"
+          />
+          @if (submitted() && fieldErrors()['lastName']) {
+            <p class="mt-1 text-[11px] text-red-600">{{ fieldErrors()['lastName'] }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">Email Address *</label>
+          <input
+            name="email"
+            type="email"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            placeholder="trainee@example.com"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="submitted() && fieldErrors()['email']"
+            [class.border-brand-border]="!(submitted() && fieldErrors()['email'])"
+          />
+          @if (submitted() && fieldErrors()['email']) {
+            <p class="mt-1 text-[11px] text-red-600">{{ fieldErrors()['email'] }}</p>
+          }
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">Phone *</label>
+          <input
+            name="phone"
+            [ngModel]="phone()"
+            (ngModelChange)="phone.set($event)"
+            placeholder="+91 98765 43210"
+            class="w-full rounded border px-3 py-2 text-sm"
+            [class.border-red-500]="submitted() && fieldErrors()['phone']"
+            [class.border-brand-border]="!(submitted() && fieldErrors()['phone'])"
+          />
+          @if (submitted() && fieldErrors()['phone']) {
+            <p class="mt-1 text-[11px] text-red-600">{{ fieldErrors()['phone'] }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">Highest Qualification</label>
+          <input
+            name="highestQualification"
+            [ngModel]="highestQualification()"
+            (ngModelChange)="highestQualification.set($event)"
+            placeholder="e.g. Diploma / B.Tech"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">Organization / Company</label>
+          <input
+            name="companyOrOrganization"
+            [ngModel]="companyOrOrganization()"
+            (ngModelChange)="companyOrOrganization.set($event)"
+            placeholder="Optional"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">NDT Experience (Years)</label>
+          <input
+            name="ndtExperienceYears"
+            type="number"
+            min="0"
+            [ngModel]="ndtExperienceYears()"
+            (ngModelChange)="ndtExperienceYears.set($event)"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">City</label>
+          <input
+            name="city"
+            [ngModel]="city()"
+            (ngModelChange)="city.set($event)"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">State</label>
+          <input
+            name="state"
+            [ngModel]="state()"
+            (ngModelChange)="state.set($event)"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">Address</label>
+          <input
+            name="address"
+            [ngModel]="address()"
+            (ngModelChange)="address.set($event)"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">Password *</label>
+          <div class="relative">
+            <input
+              name="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+              placeholder="Min 10 chars strong password"
+              class="w-full rounded border px-3 py-2 pr-14 text-sm"
+              [class.border-red-500]="submitted() && fieldErrors()['password']"
+              [class.border-brand-border]="!(submitted() && fieldErrors()['password'])"
+            />
+            <button
+              type="button"
+              (click)="showPassword.set(!showPassword())"
+              class="absolute inset-y-0 right-2 text-xs font-semibold text-brand-navy"
+            >
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (submitted() && fieldErrors()['password']) {
+            <p class="mt-1 text-[11px] text-red-600">{{ fieldErrors()['password'] }}</p>
+          }
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-brand-navy">Confirm Password *</label>
+          <div class="relative">
+            <input
+              name="confirmPassword"
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              [ngModel]="confirmPassword()"
+              (ngModelChange)="confirmPassword.set($event)"
+              placeholder="Re-enter password"
+              class="w-full rounded border px-3 py-2 pr-14 text-sm"
+              [class.border-red-500]="submitted() && fieldErrors()['confirmPassword']"
+              [class.border-brand-border]="!(submitted() && fieldErrors()['confirmPassword'])"
+            />
+            <button
+              type="button"
+              (click)="showConfirmPassword.set(!showConfirmPassword())"
+              class="absolute inset-y-0 right-2 text-xs font-semibold text-brand-navy"
+            >
+              {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (submitted() && fieldErrors()['confirmPassword']) {
+            <p class="mt-1 text-[11px] text-red-600">{{ fieldErrors()['confirmPassword'] }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="rounded border border-brand-border bg-brand-surface p-3 text-[11px]">
+        <p class="mb-1.5 font-semibold text-brand-navy">Password Requirements</p>
+        <div class="grid gap-1 sm:grid-cols-3">
+          <span [class.text-emerald-700]="passwordChecks().minLength" [class.text-brand-slate]="!passwordChecks().minLength">
+            {{ passwordChecks().minLength ? '✓' : '○' }} 10+ characters
+          </span>
+          <span [class.text-emerald-700]="passwordChecks().uppercase" [class.text-brand-slate]="!passwordChecks().uppercase">
+            {{ passwordChecks().uppercase ? '✓' : '○' }} Uppercase letter
+          </span>
+          <span [class.text-emerald-700]="passwordChecks().lowercase" [class.text-brand-slate]="!passwordChecks().lowercase">
+            {{ passwordChecks().lowercase ? '✓' : '○' }} Lowercase letter
+          </span>
+          <span [class.text-emerald-700]="passwordChecks().number" [class.text-brand-slate]="!passwordChecks().number">
+            {{ passwordChecks().number ? '✓' : '○' }} Number
+          </span>
+          <span [class.text-emerald-700]="passwordChecks().special" [class.text-brand-slate]="!passwordChecks().special">
+            {{ passwordChecks().special ? '✓' : '○' }} Special character
+          </span>
+          <span [class.text-emerald-700]="passwordsMatch()" [class.text-brand-slate]="!passwordsMatch()">
+            {{ passwordsMatch() ? '✓' : '○' }} Passwords match
+          </span>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="submitting()"
+        class="w-full rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+      >
+        {{ submitting() ? 'Creating Trainee Profile...' : 'Create Trainee Profile' }}
+      </button>
+    </form>
+  </div>
+</section>

@@ -22,7 +22,7 @@ const CATEGORY_META: Record<
   ADVANCED_NDT: {
     title: 'Advanced & Specialised NDT',
     subtitle:
-      'PAUT, TOFD, Eddy Current Testing, Radiographic Testing, Positive Material Identification, and Stress Relieving.',
+      'PAUT, TOFD, Eddy Current Testing, Radiographic Testing, Positive Material Identification, and Stress Relieving — aligned with ASNT, AWS D1.1, and ASME standards.',
     imageUrl: '/images/1-IMG-1-.webp',
   },
   CIVIL_NDT: {

@@ -1,7 +1,7 @@
 <malla-hero
   eyebrow="Connect With Us"
   title="Contact Malla NDT Pvt. Ltd."
-  subtitle="Reach our Head Office in Pipili, Odisha or our Branch Office in Gandhinagar, Gujarat."
+  subtitle="Reach our Head Office in Kujang, Jagatsinghapur, Orissa or our Branch Office in Gandhinagar, Gujarat."
   backgroundImageUrl="/images/image-869.jpg"
 />
 
@@ -12,7 +12,9 @@
         <div>
           <p class="text-xs font-bold text-brand-orange uppercase">Head Office</p>
           <p class="mt-1 text-sm font-semibold text-brand-navy">Malla NDT Pvt. Ltd.</p>
-          <p class="text-sm text-brand-slate">Gudia Pokhari, Pipili, Odisha – 752104, India</p>
+          <p class="text-sm text-brand-slate">
+            Plot no-179 Samagola, Kujang, Kujang, Jagatsinghapur- 754141, Orissa
+          </p>
         </div>
         <div class="border-t border-brand-border pt-4">
           <p class="text-xs font-bold text-brand-orange uppercase">Branch Office</p>
@@ -23,17 +25,28 @@
         <div class="border-t border-brand-border pt-4 text-sm space-y-1">
           <p>
             <span class="font-semibold text-brand-navy">Phone:</span>
-            {{ profile()?.primaryPhone ?? '+91 82493 52281' }} /
-            {{ profile()?.secondaryPhone ?? '+91 63705 41423' }}
+            <a href="tel:+919777854338" class="text-brand-navy hover:text-brand-orange">
+              {{ profile()?.primaryPhone || '+91 97778 54338' }}
+            </a>
+            @if (profile()?.secondaryPhone && profile()?.secondaryPhone !== profile()?.primaryPhone) {
+              / {{ profile()?.secondaryPhone }}
+            }
           </p>
           <p>
             <span class="font-semibold text-brand-navy">Email:</span>
-            {{ profile()?.primaryEmail ?? 'abinash.ndtservices@gmail.com' }}
+            <a
+              [href]="'mailto:' + (profile()?.primaryEmail || 'info.mallandt@gmail.com')"
+              class="text-brand-navy hover:text-brand-orange"
+            >
+              {{ profile()?.primaryEmail || 'info.mallandt@gmail.com' }}
+            </a>
           </p>
-          <p>
-            <span class="font-semibold text-brand-navy">Operations Email:</span>
-            {{ profile()?.secondaryEmail ?? 'surya.aes.ndtservices@gmail.com' }}
-          </p>
+          @if (profile()?.secondaryEmail && profile()?.secondaryEmail !== profile()?.primaryEmail) {
+            <p>
+              <span class="font-semibold text-brand-navy">Operations Email:</span>
+              {{ profile()?.secondaryEmail }}
+            </p>
+          }
         </div>
       </div>
     </div>
