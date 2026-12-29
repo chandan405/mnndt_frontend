@@ -6,12 +6,21 @@
     class="absolute inset-0 h-full w-full object-cover object-center opacity-25"
   />
   <div class="relative mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-    <div>
-      <p class="text-xs font-bold tracking-widest text-brand-orange uppercase">Trainee Portal</p>
-      <h1 class="mt-1 font-display text-3xl font-bold">
-        {{ profile() ? profile()!.firstName + ' ' + profile()!.lastName : 'My Trainee Profile' }}
-      </h1>
-      <p class="mt-1 text-xs text-slate-200">{{ profile()?.email }}</p>
+    <div class="flex items-center gap-4">
+      @if (profile()?.profilePhotoUrl) {
+        <img
+          [src]="resolveUrl(profile()!.profilePhotoUrl)"
+          [alt]="profile()?.firstName || 'Trainee'"
+          class="h-16 w-14 rounded-md border-2 border-white/60 object-cover shadow"
+        />
+      }
+      <div>
+        <p class="text-xs font-bold tracking-widest text-brand-orange uppercase">Trainee Portal</p>
+        <h1 class="mt-1 font-display text-3xl font-bold">
+          {{ profile() ? profile()!.firstName + ' ' + profile()!.lastName : 'My Trainee Profile' }}
+        </h1>
+        <p class="mt-1 text-xs text-slate-200">{{ profile()?.email }}</p>
+      </div>
     </div>
     <div class="flex flex-wrap gap-2">
       <a

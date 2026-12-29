@@ -236,6 +236,13 @@
                     >
                       {{ downloadingCertId() === reg._id ? 'Preparing...' : 'Download Certificate' }}
                     </button>
+                    <button
+                      type="button"
+                      (click)="openCompleteModal(reg)"
+                      class="rounded border border-brand-navy px-2 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+                    >
+                      Cert &amp; Photo
+                    </button>
                   }
                   @if (reg.status !== 'REJECTED' && reg.status !== 'COMPLETED' && authService.hasPermission('training.review')) {
                     <button
@@ -300,8 +307,23 @@
         @for (t of filteredTrainees(); track t._id) {
           <tr>
             <td class="px-4 py-3">
-              <p class="font-semibold text-brand-navy">{{ t.firstName }} {{ t.lastName }}</p>
-              <p class="text-xs text-brand-slate">{{ t.email }} • {{ t.phone || '—' }}</p>
+              <div class="flex items-center gap-3">
+                @if (t.profilePhotoUrl) {
+                  <img
+                    [src]="resolveUrl(t.profilePhotoUrl)"
+                    [alt]="t.firstName"
+                    class="h-10 w-10 rounded-full border border-brand-border object-cover"
+                  />
+                } @else {
+                  <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-navy/10 text-xs font-bold text-brand-navy">
+                    {{ t.firstName[0] }}{{ t.lastName[0] }}
+                  </div>
+                }
+                <div>
+                  <p class="font-semibold text-brand-navy">{{ t.firstName }} {{ t.lastName }}</p>
+                  <p class="text-xs text-brand-slate">{{ t.email }} • {{ t.phone || '—' }}</p>
+                </div>
+              </div>
             </td>
             <td class="px-4 py-3 text-xs">
               <div class="font-medium text-brand-charcoal">{{ t.highestQualification || '—' }}</div>
@@ -979,18 +1001,39 @@
   <!-- Mark Training Completed & Issue Certificate Modal -->
   <malla-modal
     [open]="!!completingReg()"
-    title="Complete Training & Issue Certificate"
+    title="Complete Training &amp; Issue Certificate"
     (closed)="completingReg.set(null)"
   >
     @if (completingReg(); as reg) {
-      <form (ngSubmit)="submitCompletion()" class="space-y-3 text-xs">
-        <div class="rounded border border-brand-border bg-brand-surface p-3">
-          <p class="font-bold text-brand-navy">{{ reg.candidateName }} ({{ reg.registrationNumber }})</p>
-          <p class="text-brand-slate">{{ courseLabel(reg.courseId) }} • {{ batchLabel(reg.batchId) }}</p>
+      <form (ngSubmit)="submitCompletion()" class="space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded border border-brand-border bg-brand-surface p-3">
+          <div>
+            <p class="font-bold text-brand-navy">{{ reg.candidateName }} ({{ reg.registrationNumber }})</p>
+            <p class="text-brand-slate">{{ courseLabel(reg.courseId) }} • {{ batchLabel(reg.batchId) }}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            @if (completeForm.candidatePhotoUrl) {
+              <img
+                [src]="resolveUrl(completeForm.candidatePhotoUrl)"
+                alt="Candidate Photo"
+                class="h-14 w-12 rounded border border-brand-navy object-cover"
+              />
+            }
+            <label class="cursor-pointer rounded border border-brand-navy bg-white px-2.5 py-1.5 font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
+              {{ uploadingPhoto() ? 'Uploading...' : (completeForm.candidatePhotoUrl ? 'Change Photo' : '+ Upload Photo') }}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="hidden"
+                (change)="onTraineePhotoSelected($event, 'complete')"
+              />
+            </label>
+          </div>
         </div>
+
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
-            <label class="mb-1 block font-semibold text-brand-navy">Completion Date</label>
+            <label class="mb-1 block font-semibold text-brand-navy">Completion / Issue Date</label>
             <input
               name="completedAt"
               type="date"
@@ -998,6 +1041,18 @@
               class="w-full rounded border border-brand-border px-3 py-2 text-sm"
             />
           </div>
+          <div>
+            <label class="mb-1 block font-semibold text-brand-navy">Valid Till</label>
+            <input
+              name="validTill"
+              type="date"
+              [(ngModel)]="completeForm.validTill"
+              class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
           <div>
             <label class="mb-1 block font-semibold text-brand-navy">
               Certificate Number (optional)
@@ -1009,7 +1064,85 @@
               class="w-full rounded border border-brand-border px-3 py-2 text-sm uppercase"
             />
           </div>
+          <div>
+            <label class="mb-1 block font-semibold text-brand-navy">Training Hours (Hrs.)</label>
+            <input
+              name="trainingHours"
+              type="number"
+              min="1"
+              [(ngModel)]="completeForm.trainingHours"
+              placeholder="40"
+              class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+            />
+          </div>
         </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block font-semibold text-brand-navy">Examiner Name</label>
+            <input
+              name="examinerName"
+              [(ngModel)]="completeForm.examinerName"
+              class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-brand-navy">Examiner Qualification / Level III</label>
+            <input
+              name="examinerDetails"
+              [(ngModel)]="completeForm.examinerDetails"
+              placeholder="ASNT NDT Level III"
+              class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        <div class="rounded border border-brand-border bg-brand-surface p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="font-bold text-brand-navy uppercase">Examination Marks (Page 2)</p>
+            <span class="font-bold text-brand-orange">Aggregate: {{ aggregateScorePreview() }}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <span class="font-semibold text-brand-slate">Exam</span>
+            <span class="font-semibold text-brand-slate">Marks Obtained</span>
+            <span class="font-semibold text-brand-slate">Total Questions / Marks</span>
+
+            <span class="self-center font-semibold text-brand-navy">General</span>
+            <input name="genGot" type="number" min="0" [(ngModel)]="completeForm.generalMarksObtained" placeholder="e.g. 36" class="rounded border border-brand-border bg-white px-2 py-1.5 text-sm" />
+            <input name="genTot" type="number" min="1" [(ngModel)]="completeForm.generalTotalMarks" placeholder="40" class="rounded border border-brand-border bg-white px-2 py-1.5 text-sm" />
+
+            <span class="self-center font-semibold text-brand-navy">Specific</span>
+            <input name="specGot" type="number" min="0" [(ngModel)]="completeForm.specificMarksObtained" placeholder="e.g. 18" class="rounded border border-brand-border bg-white px-2 py-1.5 text-sm" />
+            <input name="specTot" type="number" min="1" [(ngModel)]="completeForm.specificTotalMarks" placeholder="20" class="rounded border border-brand-border bg-white px-2 py-1.5 text-sm" />
+
+            <span class="self-center font-semibold text-brand-navy">Practical</span>
+            <input name="pracGot" type="number" min="0" [(ngModel)]="completeForm.practicalMarksObtained" placeholder="e.g. 91" class="rounded border border-brand-border bg-white px-2 py-1.5 text-sm" />
+            <input name="pracTot" type="number" min="1" [(ngModel)]="completeForm.practicalTotalMarks" placeholder="100" class="rounded border border-brand-border bg-white px-2 py-1.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="rounded border border-brand-border bg-brand-surface p-3 space-y-2">
+          <p class="font-bold text-brand-navy uppercase">Visual Acuity / Eye Examination (Page 2)</p>
+          <div class="grid gap-2 sm:grid-cols-4">
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-brand-slate">Near Vision</label>
+              <input name="nearVision" [(ngModel)]="completeForm.nearVision" class="w-full rounded border border-brand-border bg-white px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-brand-slate">Color Vision</label>
+              <input name="colorVision" [(ngModel)]="completeForm.colorVision" class="w-full rounded border border-brand-border bg-white px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-brand-slate">Shades of Gray</label>
+              <input name="shadesOfGray" [(ngModel)]="completeForm.shadesOfGray" class="w-full rounded border border-brand-border bg-white px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-brand-slate">Eye Exam Date</label>
+              <input name="eyeExamDate" type="date" [(ngModel)]="completeForm.eyeExamDate" class="w-full rounded border border-brand-border bg-white px-2 py-1.5 text-xs" />
+            </div>
+          </div>
+        </div>
+
         <div>
           <label class="mb-1 block font-semibold text-brand-navy">Certificate Remarks</label>
           <textarea
@@ -1030,10 +1163,10 @@
           </button>
           <button
             type="submit"
-            [disabled]="completeSaving()"
+            [disabled]="completeSaving() || uploadingPhoto()"
             class="rounded bg-brand-orange px-5 py-2 font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
           >
-            {{ completeSaving() ? 'Issuing Certificate...' : 'Complete & Issue Certificate' }}
+            {{ completeSaving() ? 'Saving Certificate...' : (reg.certificateIssued ? 'Save & Update Certificate' : 'Complete & Issue Certificate') }}
           </button>
         </div>
       </form>
@@ -1043,29 +1176,51 @@
   <!-- Trainee Details Modal -->
   <malla-modal
     [open]="!!viewingTrainee()"
-    title="Trainee Profile & Training History"
+    title="Trainee Profile &amp; Training History"
     (closed)="viewingTrainee.set(null)"
   >
     @if (viewingTrainee(); as trainee) {
       <div class="space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded border border-brand-border bg-brand-surface p-4">
+          <div class="flex items-center gap-3">
+            @if (trainee.profilePhotoUrl) {
+              <img
+                [src]="resolveUrl(trainee.profilePhotoUrl)"
+                [alt]="trainee.firstName"
+                class="h-16 w-14 rounded border border-brand-navy object-cover"
+              />
+            } @else {
+              <div class="flex h-16 w-14 items-center justify-center rounded border border-dashed border-brand-navy bg-white text-sm font-bold text-brand-navy">
+                {{ trainee.firstName[0] }}{{ trainee.lastName[0] }}
+              </div>
+            }
+            <div>
+              <p class="text-sm font-bold text-brand-navy">{{ trainee.firstName }} {{ trainee.lastName }}</p>
+              <p class="text-brand-charcoal">{{ trainee.email }}</p>
+              <p class="text-brand-slate">{{ trainee.phone || '—' }}</p>
+            </div>
+          </div>
+          @if (authService.isAdminOrSuperAdmin()) {
+            <label class="cursor-pointer rounded border border-brand-navy bg-white px-3 py-1.5 font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
+              {{ uploadingPhoto() ? 'Uploading...' : (trainee.profilePhotoUrl ? 'Change Trainee Photo' : '+ Upload Trainee Photo') }}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="hidden"
+                (change)="onTraineePhotoSelected($event, 'view')"
+              />
+            </label>
+          }
+        </div>
         <div class="grid gap-3 rounded border border-brand-border bg-brand-surface p-4 sm:grid-cols-2">
           <div>
-            <p class="text-[11px] font-semibold text-brand-slate uppercase">Full Name</p>
-            <p class="text-sm font-bold text-brand-navy">{{ trainee.firstName }} {{ trainee.lastName }}</p>
-          </div>
-          <div>
-            <p class="text-[11px] font-semibold text-brand-slate uppercase">Email & Phone</p>
-            <p class="font-medium text-brand-charcoal">{{ trainee.email }}</p>
-            <p class="text-brand-slate">{{ trainee.phone || '—' }}</p>
-          </div>
-          <div>
-            <p class="text-[11px] font-semibold text-brand-slate uppercase">Qualification & Experience</p>
+            <p class="text-[11px] font-semibold text-brand-slate uppercase">Qualification &amp; Experience</p>
             <p class="font-medium text-brand-charcoal">
               {{ trainee.highestQualification || '—' }} ({{ trainee.ndtExperienceYears ?? 0 }} yrs)
             </p>
           </div>
           <div>
-            <p class="text-[11px] font-semibold text-brand-slate uppercase">Organization & Location</p>
+            <p class="text-[11px] font-semibold text-brand-slate uppercase">Organization &amp; Location</p>
             <p class="font-medium text-brand-charcoal">{{ trainee.companyOrOrganization || 'Individual' }}</p>
             <p class="text-brand-slate">
               {{ trainee.city || '—' }}{{ trainee.state ? ', ' + trainee.state : '' }}
@@ -1127,6 +1282,13 @@
                         class="rounded bg-brand-orange px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
                       >
                         {{ downloadingCertId() === reg._id ? 'Preparing...' : 'Download Certificate (PDF)' }}
+                      </button>
+                      <button
+                        type="button"
+                        (click)="openCompleteModal(reg)"
+                        class="rounded border border-brand-navy px-2.5 py-1 text-[11px] font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+                      >
+                        Edit Cert &amp; Photo
                       </button>
                     }
                   </div>
@@ -1331,6 +1493,48 @@
         </div>
       </div>
 
+      <div
+        class="rounded border p-3"
+        [class.border-red-500]="traineeSubmitted() && getTraineeFieldErrors()['profilePhotoUrl']"
+        [class.bg-red-50]="traineeSubmitted() && getTraineeFieldErrors()['profilePhotoUrl']"
+        [class.border-brand-border]="!(traineeSubmitted() && getTraineeFieldErrors()['profilePhotoUrl'])"
+        [class.bg-brand-surface]="!(traineeSubmitted() && getTraineeFieldErrors()['profilePhotoUrl'])"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            @if (traineeForm.profilePhotoUrl) {
+              <img
+                [src]="resolveUrl(traineeForm.profilePhotoUrl)"
+                alt="Trainee Photo"
+                class="h-12 w-10 rounded border border-brand-navy object-cover"
+              />
+            } @else {
+              <div class="flex h-12 w-10 items-center justify-center rounded border border-dashed border-brand-border bg-white text-[10px] text-brand-slate">
+                Photo *
+              </div>
+            }
+            <div>
+              <p class="font-semibold text-brand-navy">Trainee Passport Photo *</p>
+              <p class="text-[11px] text-brand-slate">Required — automatically printed on certificates</p>
+            </div>
+          </div>
+          <label class="cursor-pointer rounded border border-brand-navy bg-white px-3 py-1.5 font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
+            {{ uploadingPhoto() ? 'Uploading...' : (traineeForm.profilePhotoUrl ? 'Change Photo' : '+ Upload Photo *') }}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="hidden"
+              (change)="onTraineePhotoSelected($event, 'create')"
+            />
+          </label>
+        </div>
+        @if (traineeSubmitted() && getTraineeFieldErrors()['profilePhotoUrl']) {
+          <p class="mt-2 text-[11px] font-medium text-red-600">
+            {{ getTraineeFieldErrors()['profilePhotoUrl'] }}
+          </p>
+        }
+      </div>
+
       <div class="flex justify-end gap-2 pt-3">
         <button
           type="button"
@@ -1341,7 +1545,7 @@
         </button>
         <button
           type="submit"
-          [disabled]="traineeSaving()"
+          [disabled]="traineeSaving() || uploadingPhoto()"
           class="rounded bg-brand-orange px-4 py-2 font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
         >
           {{ traineeSaving() ? 'Creating...' : 'Create Trainee Account' }}

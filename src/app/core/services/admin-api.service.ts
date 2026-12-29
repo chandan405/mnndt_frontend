@@ -322,7 +322,26 @@ export class AdminApiService {
 
   completeTrainingRegistration(
     id: string,
-    payload: { completedAt?: string; certificateNumber?: string; certificateRemarks?: string },
+    payload: {
+      completedAt?: string;
+      certificateNumber?: string;
+      certificateRemarks?: string;
+      candidatePhotoUrl?: string;
+      trainingHours?: number;
+      validTill?: string;
+      examinerName?: string;
+      examinerDetails?: string;
+      generalMarksObtained?: number;
+      generalTotalMarks?: number;
+      specificMarksObtained?: number;
+      specificTotalMarks?: number;
+      practicalMarksObtained?: number;
+      practicalTotalMarks?: number;
+      nearVision?: string;
+      colorVision?: string;
+      shadesOfGray?: string;
+      eyeExamDate?: string;
+    },
   ): Observable<ApiSuccessResponse<TrainingRegistrationItem>> {
     return this.http.patch<ApiSuccessResponse<TrainingRegistrationItem>>(
       `${this.baseUrl}/training/registrations/${id}/complete`,
@@ -362,9 +381,30 @@ export class AdminApiService {
     ndtExperienceYears?: number;
     city?: string;
     state?: string;
+    profilePhotoUrl?: string;
   }): Observable<ApiSuccessResponse<TraineeProfileItem>> {
     return this.http.post<ApiSuccessResponse<TraineeProfileItem>>(
       `${this.baseUrl}/training/trainees`,
+      payload,
+    );
+  }
+
+  updateAdminTrainee(
+    id: string,
+    payload: {
+      firstName?: string;
+      lastName?: string;
+      phone?: string;
+      highestQualification?: string;
+      companyOrOrganization?: string;
+      ndtExperienceYears?: number;
+      city?: string;
+      state?: string;
+      profilePhotoUrl?: string;
+    },
+  ): Observable<ApiSuccessResponse<TraineeProfileItem>> {
+    return this.http.patch<ApiSuccessResponse<TraineeProfileItem>>(
+      `${this.baseUrl}/training/trainees/${id}`,
       payload,
     );
   }

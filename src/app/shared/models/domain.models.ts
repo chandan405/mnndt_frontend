@@ -203,6 +203,21 @@ export interface TrainingRegistrationItem {
   certificateIssued?: boolean;
   certificateIssuedAt?: string;
   certificateRemarks?: string;
+  candidatePhotoUrl?: string;
+  trainingHours?: number;
+  validTill?: string;
+  examinerName?: string;
+  examinerDetails?: string;
+  generalMarksObtained?: number;
+  generalTotalMarks?: number;
+  specificMarksObtained?: number;
+  specificTotalMarks?: number;
+  practicalMarksObtained?: number;
+  practicalTotalMarks?: number;
+  nearVision?: string;
+  colorVision?: string;
+  shadesOfGray?: string;
+  eyeExamDate?: string;
   userId?: string;
   createdAt?: string;
 }
@@ -220,6 +235,7 @@ export interface TraineeProfileItem {
   address?: string;
   city?: string;
   state?: string;
+  profilePhotoUrl?: string;
   status: string;
   userType: string;
   lastLoginAt?: string;

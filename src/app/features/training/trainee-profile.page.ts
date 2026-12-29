@@ -8,6 +8,7 @@ import { PublicApiService } from '../../core/services/public-api.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ToastService } from '../../core/services/toast.service';
 import { saveBlobAsFile } from '../../core/utils/download-blob.util';
+import { resolveMediaUrl } from '../../core/utils/media-url.util';
 import { LoadingIndicatorComponent } from '../../shared/components/loading-indicator.component';
 import { ModalComponent } from '../../shared/components/modal.component';
 import {
@@ -148,6 +149,10 @@ export class TraineeProfilePage implements OnInit {
   protected batchLabel(reg: TrainingRegistrationItem): string {
     if (typeof reg.batchId === 'string') return reg.batchId;
     return `${reg.batchId.batchCode}${reg.batchId.locationName ? ` (${reg.batchId.locationName})` : ''}`;
+  }
+
+  protected resolveUrl(url?: string): string {
+    return resolveMediaUrl(url);
   }
 
   protected onSignOut(): void {

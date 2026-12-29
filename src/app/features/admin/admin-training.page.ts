@@ -7,6 +7,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { AdminApiService } from '../../core/services/admin-api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { saveBlobAsFile } from '../../core/utils/download-blob.util';
+import { resolveMediaUrl } from '../../core/utils/media-url.util';
 import { ConfirmationDialogComponent } from '../../shared/components/confirmation-dialog.component';
 import { DataTableComponent } from '../../shared/components/data-table.component';
 import { LoadingIndicatorComponent } from '../../shared/components/loading-indicator.component';
@@ -82,6 +83,7 @@ interface TraineeFormState {
   ndtExperienceYears: number;
   city: string;
   state: string;
+  profilePhotoUrl: string;
 }
 
 const createEmptyTraineeForm = (): TraineeFormState => ({
@@ -96,6 +98,7 @@ const createEmptyTraineeForm = (): TraineeFormState => ({
   ndtExperienceYears: 0,
   city: '',
   state: '',
+  profilePhotoUrl: '',
 });
 
 const createEmptyCourseForm = (): CourseFormState => ({
@@ -118,7 +121,7 @@ const createEmptyCourseForm = (): CourseFormState => ({
 const createEmptyBatchForm = (defaultCourseId = ''): BatchFormState => ({
   courseId: defaultCourseId,
   batchCode: '',
-  locationName: 'Kujang Training Center, Orissa',
+  locationName: 'Kujang Training Center, Odisha',
   mode: 'HYBRID',
   startDate: '',
   endDate: '',
@@ -181,6 +184,7 @@ export class AdminTrainingPage implements OnInit {
   protected readonly traineeSubmitted = signal(false);
   protected readonly traineeFormError = signal('');
   protected readonly showTraineePassword = signal(false);
+  protected readonly uploadingPhoto = signal(false);
   protected traineeForm: TraineeFormState = createEmptyTraineeForm();
   protected readonly passwordRules = PASSWORD_RULES;
 
@@ -191,6 +195,21 @@ export class AdminTrainingPage implements OnInit {
     completedAt: new Date().toISOString().slice(0, 10),
     certificateNumber: '',
     certificateRemarks: '',
+    candidatePhotoUrl: '',
+    trainingHours: 40 as number | null,
+    validTill: '',
+    examinerName: 'Technical Head',
+    examinerDetails: 'ASNT NDT Level III',
+    generalMarksObtained: null as number | null,
+    generalTotalMarks: 40 as number | null,
+    specificMarksObtained: null as number | null,
+    specificTotalMarks: 20 as number | null,
+    practicalMarksObtained: null as number | null,
+    practicalTotalMarks: 100 as number | null,
+    nearVision: 'J1 at 12 inch',
+    colorVision: 'Normal',
+    shadesOfGray: 'Normal',
+    eyeExamDate: new Date().toISOString().slice(0, 10),
   };
 
   protected readonly filteredTrainees = computed(() => {
@@ -681,23 +700,80 @@ export class AdminTrainingPage implements OnInit {
   }
 
   protected openCompleteModal(reg: TrainingRegistrationItem): void {
+    const linkedTrainee = this.trainees().find(
+      (t) => t._id === reg.userId || t.email.toLowerCase() === reg.email.toLowerCase(),
+    );
+    const completedDate = reg.completedAt ? reg.completedAt.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const defaultValid = new Date(completedDate);
+    defaultValid.setFullYear(defaultValid.getFullYear() + 5);
+
     this.completingReg.set(reg);
     this.completeForm = {
-      completedAt: new Date().toISOString().slice(0, 10),
+      completedAt: completedDate,
       certificateNumber: reg.certificateNumber ?? '',
       certificateRemarks: reg.certificateRemarks ?? '',
+      candidatePhotoUrl: reg.candidatePhotoUrl ?? linkedTrainee?.profilePhotoUrl ?? '',
+      trainingHours: reg.trainingHours ?? 40,
+      validTill: reg.validTill ? reg.validTill.slice(0, 10) : defaultValid.toISOString().slice(0, 10),
+      examinerName: reg.examinerName ?? 'Technical Head',
+      examinerDetails: reg.examinerDetails ?? 'ASNT NDT Level III',
+      generalMarksObtained: reg.generalMarksObtained ?? null,
+      generalTotalMarks: reg.generalTotalMarks ?? 40,
+      specificMarksObtained: reg.specificMarksObtained ?? null,
+      specificTotalMarks: reg.specificTotalMarks ?? 20,
+      practicalMarksObtained: reg.practicalMarksObtained ?? null,
+      practicalTotalMarks: reg.practicalTotalMarks ?? 100,
+      nearVision: reg.nearVision ?? 'J1 at 12 inch',
+      colorVision: reg.colorVision ?? 'Normal',
+      shadesOfGray: reg.shadesOfGray ?? 'Normal',
+      eyeExamDate: reg.eyeExamDate ? reg.eyeExamDate.slice(0, 10) : completedDate,
     };
+  }
+
+  protected aggregateScorePreview(): string {
+    const pairs: Array<[number | null, number | null]> = [
+      [this.completeForm.generalMarksObtained, this.completeForm.generalTotalMarks],
+      [this.completeForm.specificMarksObtained, this.completeForm.specificTotalMarks],
+      [this.completeForm.practicalMarksObtained, this.completeForm.practicalTotalMarks],
+    ];
+    let got = 0;
+    let max = 0;
+    for (const [o, t] of pairs) {
+      if (o !== null && t !== null && `${o}` !== '' && `${t}` !== '' && Number(t) > 0) {
+        got += Number(o);
+        max += Number(t);
+      }
+    }
+    return max > 0 ? `${((got / max) * 100).toFixed(1)} %` : '—';
   }
 
   protected submitCompletion(): void {
     const reg = this.completingReg();
     if (!reg) return;
     this.completeSaving.set(true);
+    const toIntOrUndef = (v: number | null): number | undefined =>
+      v !== null && `${v}` !== '' ? Math.max(0, Math.trunc(Number(v))) : undefined;
+
     this.adminApi
       .completeTrainingRegistration(reg._id, {
         completedAt: this.completeForm.completedAt || undefined,
         certificateNumber: this.completeForm.certificateNumber.trim().toUpperCase() || undefined,
         certificateRemarks: this.completeForm.certificateRemarks.trim() || undefined,
+        candidatePhotoUrl: this.completeForm.candidatePhotoUrl.trim() || undefined,
+        trainingHours: toIntOrUndef(this.completeForm.trainingHours),
+        validTill: this.completeForm.validTill || undefined,
+        examinerName: this.completeForm.examinerName.trim() || undefined,
+        examinerDetails: this.completeForm.examinerDetails.trim() || undefined,
+        generalMarksObtained: toIntOrUndef(this.completeForm.generalMarksObtained),
+        generalTotalMarks: toIntOrUndef(this.completeForm.generalTotalMarks),
+        specificMarksObtained: toIntOrUndef(this.completeForm.specificMarksObtained),
+        specificTotalMarks: toIntOrUndef(this.completeForm.specificTotalMarks),
+        practicalMarksObtained: toIntOrUndef(this.completeForm.practicalMarksObtained),
+        practicalTotalMarks: toIntOrUndef(this.completeForm.practicalTotalMarks),
+        nearVision: this.completeForm.nearVision.trim() || undefined,
+        colorVision: this.completeForm.colorVision.trim() || undefined,
+        shadesOfGray: this.completeForm.shadesOfGray.trim() || undefined,
+        eyeExamDate: this.completeForm.eyeExamDate || undefined,
       })
       .subscribe({
         next: (res) => {
@@ -779,6 +855,9 @@ export class AdminTrainingPage implements OnInit {
     if (pw !== this.traineeForm.confirmPassword) {
       errors['confirmPassword'] = 'Passwords do not match.';
     }
+    if (!this.traineeForm.profilePhotoUrl.trim()) {
+      errors['profilePhotoUrl'] = 'Trainee passport photo is required.';
+    }
     return errors;
   }
 
@@ -804,6 +883,7 @@ export class AdminTrainingPage implements OnInit {
         ndtExperienceYears: Math.max(0, Math.trunc(Number(this.traineeForm.ndtExperienceYears || 0))),
         city: this.traineeForm.city.trim() || undefined,
         state: this.traineeForm.state.trim() || undefined,
+        profilePhotoUrl: this.traineeForm.profilePhotoUrl.trim(),
       })
       .subscribe({
         next: (res) => {
@@ -819,5 +899,50 @@ export class AdminTrainingPage implements OnInit {
           this.toast.error('Creation Failed', msg);
         },
       });
+  }
+
+  protected resolveUrl(url?: string): string {
+    return resolveMediaUrl(url);
+  }
+
+  protected onTraineePhotoSelected(
+    event: Event,
+    target: 'create' | 'view' | 'complete',
+  ): void {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0];
+    if (!file) return;
+
+    this.uploadingPhoto.set(true);
+    this.adminApi.uploadMediaDirect(file, 'TEAM', 'Trainee passport photo').subscribe({
+      next: (res) => {
+        this.uploadingPhoto.set(false);
+        const url = res.data?.url ?? '';
+        if (!url) return;
+
+        if (target === 'create') {
+          this.traineeForm.profilePhotoUrl = url;
+        } else if (target === 'complete') {
+          this.completeForm.candidatePhotoUrl = url;
+        } else if (target === 'view') {
+          const current = this.viewingTrainee();
+          if (current) {
+            this.adminApi.updateAdminTrainee(current._id, { profilePhotoUrl: url }).subscribe({
+              next: (updated) => {
+                if (updated.data) this.viewingTrainee.set(updated.data);
+                this.toast.success('Photo Saved', 'Trainee photo updated');
+                this.loadData();
+              },
+              error: () => this.toast.error('Save Failed', 'Uploaded photo could not be linked.'),
+            });
+          }
+        }
+        if (input) input.value = '';
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.uploadingPhoto.set(false);
+        this.toast.error('Upload Failed', err.error?.message ?? 'Could not upload photo.');
+      },
+    });
   }
 }
