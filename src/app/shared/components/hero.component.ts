@@ -24,6 +24,7 @@ export class HeroComponent {
   readonly secondaryCtaLink = input<string>('');
   readonly backgroundImageUrl = input<string>('');
   readonly backgroundVideoUrl = input<string>('');
+  readonly fullScreen = input<boolean>(false);
 
   protected readonly animatedTitleWords = computed((): AnimatedWord[] => {
     const raw = this.title().trim();

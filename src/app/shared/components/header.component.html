@@ -1,31 +1,31 @@
 <!-- Top Animated Utility Header -->
-<div class="bg-gradient-animated-header relative overflow-hidden border-b border-white/15 text-xs text-slate-200">
+<div class="bg-gradient-animated-header relative overflow-hidden border-b border-white/15 text-xs text-white">
   <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] overflow-hidden bg-gradient-to-r from-brand-navy via-brand-orange to-brand-navy">
     <div class="animate-scan-sweep h-full w-1/3 bg-gradient-to-r from-transparent via-amber-200 to-transparent"></div>
   </div>
   <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
-    <p class="flex items-center gap-2 font-semibold tracking-wider text-slate-100">
-      <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-orange" aria-hidden="true"></span>
+    <p class="flex items-center gap-2 font-semibold tracking-wider text-white drop-shadow-2xs">
+      <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden="true"></span>
       <span>NDT INSPECTION | TESTING | TRAINING | ENGINEERING SERVICES</span>
     </p>
     <div class="flex flex-wrap items-center gap-4">
-      <a href="tel:+919777854338" class="font-medium transition-colors hover:text-brand-orange-light">
+      <a href="tel:+919777854338" class="font-medium text-white drop-shadow-2xs transition-colors hover:text-amber-200">
         +91 97778 54338
       </a>
-      <a href="mailto:info.mallandt@gmail.com" class="hidden font-medium transition-colors hover:text-brand-orange-light sm:inline">
+      <a href="mailto:info.mallandt@gmail.com" class="hidden font-medium text-white drop-shadow-2xs transition-colors hover:text-amber-200 sm:inline">
         info.mallandt&#64;gmail.com
       </a>
       @if (authService.isTrainee()) {
         <a
           routerLink="/training/profile"
-          class="rounded-full border border-emerald-400/30 bg-emerald-500/20 px-3 py-0.5 font-semibold text-emerald-200 transition-all hover:bg-emerald-500/35"
+          class="rounded-full border border-emerald-400/35 bg-[#061E3F]/85 px-3 py-0.5 font-semibold text-emerald-200 transition-all hover:bg-emerald-500/35"
         >
           My Profile ({{ authService.user()?.firstName }})
         </a>
       } @else {
         <a
           routerLink="/training/login"
-          class="rounded-full bg-gradient-to-r from-brand-orange to-amber-500 px-3.5 py-0.5 font-semibold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-brand-orange/30"
+          class="rounded-full border border-white/35 bg-[#061E3F]/85 px-3.5 py-0.5 font-semibold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:bg-white hover:text-brand-navy"
         >
           Login
         </a>

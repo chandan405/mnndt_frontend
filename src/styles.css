@@ -149,9 +149,16 @@ body {
 }
 
 .bg-gradient-animated-header {
-  background: linear-gradient(90deg, #040b16 0%, #092c5c 45%, #13407e 72%, #092c5c 100%);
+  background: linear-gradient(
+    90deg,
+    #061e3f 0%,
+    #092c5c 30%,
+    #c8560d 62%,
+    #f47721 82%,
+    #092c5c 100%
+  );
   background-size: 200% 100%;
-  animation: gradientFlow 10s ease infinite;
+  animation: gradientFlow 9s ease infinite;
 }
 
 .bg-tech-grid-animated {
@@ -227,6 +234,12 @@ body {
 
 .marquee-viewport:hover .animate-client-marquee {
   animation-play-state: paused;
+}
+
+.hero-fullscreen {
+  min-height: calc(100svh - 6.4rem);
+  display: flex;
+  align-items: center;
 }
 
 .malla-reveal {
