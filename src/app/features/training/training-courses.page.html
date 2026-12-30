@@ -10,14 +10,16 @@
     <malla-loading-indicator label="Loading training courses..." />
   } @else {
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      @for (course of courses(); track course._id) {
-        <malla-service-card
-          [code]="course.code"
-          [badge]="course.durationDays + ' Days'"
-          [title]="course.title"
-          [summary]="course.summary"
-          [link]="'/training/course/' + course.slug"
-        />
+      @for (course of courses(); track course._id; let idx = $index) {
+        <div mallaReveal revealDirection="up" [revealDelay]="idx * 70" class="h-full">
+          <malla-service-card
+            [code]="course.code"
+            [badge]="course.durationDays + ' Days'"
+            [title]="course.title"
+            [summary]="course.summary"
+            [link]="'/training/course/' + course.slug"
+          />
+        </div>
       }
     </div>
   }

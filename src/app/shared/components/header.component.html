@@ -1,19 +1,32 @@
-<div class="bg-brand-navy text-xs text-slate-200">
+<!-- Top Animated Utility Header -->
+<div class="bg-gradient-animated-header relative overflow-hidden border-b border-white/15 text-xs text-slate-200">
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-[2px] overflow-hidden bg-gradient-to-r from-brand-navy via-brand-orange to-brand-navy">
+    <div class="animate-scan-sweep h-full w-1/3 bg-gradient-to-r from-transparent via-amber-200 to-transparent"></div>
+  </div>
   <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
-    <p class="font-medium tracking-wide">
-      NDT INSPECTION | TESTING | TRAINING | ENGINEERING SERVICES
+    <p class="flex items-center gap-2 font-semibold tracking-wider text-slate-100">
+      <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-orange" aria-hidden="true"></span>
+      <span>NDT INSPECTION | TESTING | TRAINING | ENGINEERING SERVICES</span>
     </p>
     <div class="flex flex-wrap items-center gap-4">
-      <a href="tel:+919777854338" class="hover:text-white">+91 97778 54338</a>
-      <a href="mailto:info.mallandt@gmail.com" class="hidden sm:inline hover:text-white">
+      <a href="tel:+919777854338" class="font-medium transition-colors hover:text-brand-orange-light">
+        +91 97778 54338
+      </a>
+      <a href="mailto:info.mallandt@gmail.com" class="hidden font-medium transition-colors hover:text-brand-orange-light sm:inline">
         info.mallandt&#64;gmail.com
       </a>
       @if (authService.isTrainee()) {
-        <a routerLink="/training/profile" class="font-semibold text-emerald-300 hover:underline">
+        <a
+          routerLink="/training/profile"
+          class="rounded-full border border-emerald-400/30 bg-emerald-500/20 px-3 py-0.5 font-semibold text-emerald-200 transition-all hover:bg-emerald-500/35"
+        >
           My Profile ({{ authService.user()?.firstName }})
         </a>
       } @else {
-        <a routerLink="/training/login" class="font-semibold text-brand-orange hover:underline">
+        <a
+          routerLink="/training/login"
+          class="rounded-full bg-gradient-to-r from-brand-orange to-amber-500 px-3.5 py-0.5 font-semibold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-brand-orange/30"
+        >
           Login
         </a>
       }
@@ -21,15 +34,20 @@
   </div>
 </div>
 
-<header class="sticky top-0 z-30 border-b border-brand-border bg-white/95 backdrop-blur-sm">
+<!-- Main Sticky Navigation Header -->
+<header class="sticky top-0 z-50 border-b border-slate-200/80 bg-gradient-to-r from-white/95 via-[#F7FAFF]/95 to-[#FFF7EF]/92 shadow-sm backdrop-blur-md">
   <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-    <a routerLink="/" class="flex items-center gap-3 focus:outline-none">
-      <img src="assets/images/brand/malla-ndt-mn-mark.png" alt="Malla NDT Pvt. Ltd." class="h-11 w-11 object-contain" />
+    <a routerLink="/" class="group flex items-center gap-3 focus:outline-none">
+      <img
+        src="assets/images/brand/malla-ndt-mn-mark.png"
+        alt="Malla NDT Pvt. Ltd."
+        class="h-11 w-11 object-contain transition-transform duration-300 group-hover:scale-105"
+      />
       <div>
-        <span class="block font-display text-lg font-bold tracking-tight text-brand-navy">
+        <span class="block font-display text-lg font-extrabold tracking-tight text-brand-navy">
           Malla NDT Pvt. Ltd.
         </span>
-        <span class="block text-[11px] font-medium text-brand-slate">
+        <span class="text-gradient-navy-orange block text-[11px] font-bold">
           Beyond Inspection. Building Trust.
         </span>
       </div>
@@ -38,51 +56,71 @@
     <malla-navigation />
 
     <div class="flex items-center gap-3">
-      <a routerLink="/request-quote"
-        class="hidden rounded-md bg-brand-orange px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-orange-hover sm:inline-flex">
+      <a
+        routerLink="/request-quote"
+        class="hidden rounded-lg bg-gradient-to-r from-brand-orange via-[#ff8330] to-amber-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-orange/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-orange/35 sm:inline-flex"
+      >
         Request a Quote
       </a>
-      <button type="button" (click)="mobileOpen.set(!mobileOpen())"
-        class="rounded-md border border-brand-border p-2 text-brand-navy lg:hidden" aria-label="Toggle navigation menu"
-        [attr.aria-expanded]="mobileOpen()">
+      <button
+        type="button"
+        (click)="mobileOpen.set(!mobileOpen())"
+        class="rounded-lg border border-brand-border bg-white/90 p-2 text-brand-navy transition-colors hover:bg-brand-surface lg:hidden"
+        aria-label="Toggle navigation menu"
+        [attr.aria-expanded]="mobileOpen()"
+      >
         ☰
       </button>
     </div>
   </div>
+  <div
+    class="h-[2px] w-full bg-gradient-to-r from-brand-navy via-brand-orange to-brand-navy opacity-85"
+    aria-hidden="true"
+  ></div>
 
   @if (mobileOpen()) {
-  <div class="border-t border-brand-border bg-white px-4 py-4 lg:hidden">
-    <div class="space-y-2">
-      @for (item of navItems; track item.label) {
-      <div>
-        <a [routerLink]="item.route" routerLinkActive="text-brand-orange" (click)="mobileOpen.set(false)"
-          class="block py-1.5 text-sm font-semibold text-brand-navy">
-          {{ item.label }}
-        </a>
-        @if (item.children) {
-        <div class="ml-3 space-y-1 border-l border-brand-border pl-3">
-          @for (child of item.children; track child.route) {
-          <a [routerLink]="child.route" (click)="mobileOpen.set(false)"
-            class="block py-1 text-xs text-brand-slate hover:text-brand-navy">
-            {{ child.label }}
-          </a>
-          }
-        </div>
+    <div class="border-t border-brand-border bg-white/98 px-4 py-4 shadow-lg backdrop-blur-md lg:hidden">
+      <div class="space-y-2">
+        @for (item of navItems; track item.label) {
+          <div>
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="text-brand-orange"
+              (click)="mobileOpen.set(false)"
+              class="block py-1.5 text-sm font-semibold text-brand-navy"
+            >
+              {{ item.label }}
+            </a>
+            @if (item.children) {
+              <div class="ml-3 space-y-1 border-l-2 border-brand-border pl-3">
+                @for (child of item.children; track child.route) {
+                  <a
+                    [routerLink]="child.route"
+                    (click)="mobileOpen.set(false)"
+                    class="block py-1 text-xs text-brand-slate hover:text-brand-navy"
+                  >
+                    {{ child.label }}
+                  </a>
+                }
+              </div>
+            }
+          </div>
         }
+        <a
+          routerLink="/request-quote"
+          (click)="mobileOpen.set(false)"
+          class="mt-3 block w-full rounded-lg bg-brand-orange px-4 py-2.5 text-center text-sm font-semibold text-white shadow-xs"
+        >
+          Request a Quote
+        </a>
+        <a
+          [routerLink]="authService.isTrainee() ? '/training/profile' : '/training/login'"
+          (click)="mobileOpen.set(false)"
+          class="mt-2 block w-full rounded-lg border border-brand-navy px-4 py-2 text-center text-sm font-semibold text-brand-navy"
+        >
+          {{ authService.isTrainee() ? 'My Profile' : 'Login' }}
+        </a>
       </div>
-      }
-      <a routerLink="/request-quote" (click)="mobileOpen.set(false)"
-        class="mt-3 block w-full rounded-md bg-brand-orange px-4 py-2.5 text-center text-sm font-semibold text-white">
-        Request a Quote
-      </a>
-      <a
-        [routerLink]="authService.isTrainee() ? '/training/profile' : '/training/login'"
-        (click)="mobileOpen.set(false)"
-        class="mt-2 block w-full rounded-md border border-brand-navy px-4 py-2 text-center text-sm font-semibold text-brand-navy"
-      >
-        {{ authService.isTrainee() ? 'My Profile' : 'Login' }}
-      </a>
     </div>
-  </div>
   }
 </header>

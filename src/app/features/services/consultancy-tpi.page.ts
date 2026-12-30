@@ -20,30 +20,30 @@ const SERVICE_PAGE_META: Record<
   { title: string; subtitle: string; defaultService: string; heroImage: string }
 > = {
   CONSULTANCY: {
-    title: 'ASNT Level III & AWS Consultancy',
+    title: 'Level III Consultancy',
     subtitle:
-      'Level III consultancy, NDT procedure preparation, AWS welding & certification support, inspection planning, and technical audits.',
-    defaultService: 'ASNT Level III Consultancy',
+      'Level III Consultancy, NDT Procedure Preparation, Inspection Planning, and Technical Audits.',
+    defaultService: 'Level III Consultancy',
     heroImage: '/assets/images/services/consultancy-tpi.jpg',
   },
   THIRD_PARTY_INSPECTION: {
     title: 'Third Party Inspection (TPI)',
     subtitle:
-      'Independent stage and final inspection services for fabrication, manufacturing, AWS D1.1 welding, and pressure equipment.',
+      'Independent Stage and Final Inspection Services for Fabrication, Manufacturing, Welding, and Pressure Equipment.',
     defaultService: 'Third Party Inspection (TPI)',
     heroImage: '/images/ndt-jobs-for-ut.webp.webp',
   },
   MANPOWER_SUPPLY: {
-    title: 'Man Power Supply (Qualified & Trained Professionals)',
+    title: 'Manpower Supply (Qualified & Certified Professionals)',
     subtitle:
-      'Rapid deployment of ASNT Level II / Level III NDT professionals, AWS Certified Welding Inspectors, QA/QC engineers, and trained technicians across India.',
-    defaultService: 'Man Power Supply (Qualified and Trained Professionals)',
+      'Rapid Deployment of Qualified and Certified NDT Professionals, QA/QC Engineers, and Inspection Technicians Across India.',
+    defaultService: 'Manpower Supply (Qualified and Certified Professionals)',
     heroImage: '/assets/images/gallery/industrial-event.jpg',
   },
   OTHER: {
     title: 'Other Inspection & Engineering Services',
     subtitle:
-      'Custom shutdown QA/QC support, AWS structural weld verification, vendor surveillance, and specialized non-destructive testing packages.',
+      'Custom Shutdown QA/QC Support, Structural Weld Verification, Fabrication Surveillance, and Specialized Non-Destructive Testing Packages.',
     defaultService: 'Others',
     heroImage: '/images/1-IMG-1-.webp',
   },

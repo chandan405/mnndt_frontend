@@ -16,8 +16,6 @@ export const PUBLIC_NAV_ITEMS: NavItem[] = [
       { label: 'Company Profile', route: '/about/company-profile' },
       { label: 'Our Vision', route: '/about/vision-mission' },
       { label: 'Leadership', route: '/about/leadership' },
-      { label: 'Quality Policy', route: '/about/quality-policy' },
-      { label: 'Safety Commitment', route: '/about/safety-commitment' },
     ],
   },
   {
@@ -30,16 +28,18 @@ export const PUBLIC_NAV_ITEMS: NavItem[] = [
       { label: 'Condition Monitoring', route: '/services/condition-monitoring' },
       { label: 'Consultancy', route: '/services/consultancy' },
       { label: 'Third Party Inspection', route: '/services/third-party-inspection' },
-      { label: 'Man Power Supply (Qualified and Trained Professionals)', route: '/services/man-power-supply' },
+      {
+        label: 'Manpower Supply (Qualified and Certified Professionals)',
+        route: '/services/man-power-supply',
+      },
       { label: 'Others', route: '/services/others' },
     ],
   },
   { label: 'Industries', route: '/industries' },
   {
     label: 'Training',
-    route: '/training',
+    route: '/training/courses',
     children: [
-      { label: 'Training Overview', route: '/training' },
       { label: 'NDT Courses', route: '/training/courses' },
       { label: 'Candidate Registration', route: '/training/registration' },
       { label: 'Profile / Login', route: '/training/profile' },

@@ -7,6 +7,7 @@ import { HeroComponent } from '../../shared/components/hero.component';
 import { LoadingIndicatorComponent } from '../../shared/components/loading-indicator.component';
 import { SearchComponent } from '../../shared/components/search.component';
 import { ServiceCardComponent } from '../../shared/components/service-card.component';
+import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 import { NdtCategory, NdtServiceItem } from '../../shared/models/domain.models';
 
 const CATEGORY_META: Record<
@@ -22,7 +23,7 @@ const CATEGORY_META: Record<
   ADVANCED_NDT: {
     title: 'Advanced & Specialised NDT',
     subtitle:
-      'PAUT, TOFD, Eddy Current Testing, Radiographic Testing, Positive Material Identification, and Stress Relieving — aligned with ASNT, AWS D1.1, and ASME standards.',
+      'PAUT, TOFD, Eddy Current Testing, Radiographic Testing, Positive Material Identification, and Stress Relieving — Aligned With ASNT, ASME, and ISO Standards.',
     imageUrl: '/images/1-IMG-1-.webp',
   },
   CIVIL_NDT: {
@@ -42,7 +43,13 @@ const CATEGORY_META: Record<
 @Component({
   selector: 'malla-service-category-page',
   standalone: true,
-  imports: [HeroComponent, ServiceCardComponent, SearchComponent, LoadingIndicatorComponent],
+  imports: [
+    HeroComponent,
+    ServiceCardComponent,
+    SearchComponent,
+    LoadingIndicatorComponent,
+    RevealOnScrollDirective,
+  ],
   templateUrl: './service-category.page.html',
 })
 export class ServiceCategoryPage implements OnInit {

@@ -27,15 +27,17 @@
     </div>
   } @else {
     <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      @for (item of filteredItems(); track item._id) {
-        <malla-service-card
-          [code]="item.code"
-          [badge]="item.isVerified ? 'Verified Capability' : 'Scope Confirmed per Project'"
-          [title]="item.title"
-          [summary]="item.introduction"
-          [imageUrl]="item.heroImageUrl ?? ''"
-          [link]="'/ndt-services/' + item.slug"
-        />
+      @for (item of filteredItems(); track item._id; let idx = $index) {
+        <div mallaReveal revealDirection="zoom-bounce" [revealDelay]="idx * 65" class="h-full">
+          <malla-service-card
+            [code]="item.code"
+            [badge]="item.isVerified ? 'Verified Capability' : 'Scope Confirmed per Project'"
+            [title]="item.title"
+            [summary]="item.introduction"
+            [imageUrl]="item.heroImageUrl ?? ''"
+            [link]="'/ndt-services/' + item.slug"
+          />
+        </div>
       }
     </div>
   }

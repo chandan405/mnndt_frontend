@@ -20,7 +20,7 @@ export class ContactPage implements OnInit {
   ngOnInit(): void {
     this.seo.update({
       title: 'Contact Us | Malla NDT Pvt. Ltd.',
-      description: 'Contact Malla NDT Pvt. Ltd. offices in Odisha and Gujarat.',
+      description: 'Contact Malla NDT Pvt. Ltd. Head Office in Kujang, Jagatsinghapur, Odisha.',
     });
     this.publicApi
       .getCompanyProfile()

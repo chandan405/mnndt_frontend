@@ -106,7 +106,7 @@ const createEmptyCourseForm = (): CourseFormState => ({
   title: '',
   methodCode: '',
   level: 'Level II',
-  authorizationBasis: 'ASNT SNT-TC-1A / Written Practice Guidance',
+  authorizationBasis: 'Malla NDT Structured Training & Assessment Program',
   summary: '',
   durationDays: 10,
   theoryHours: null,

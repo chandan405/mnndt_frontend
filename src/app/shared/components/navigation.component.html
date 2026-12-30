@@ -4,20 +4,20 @@
       <div class="group relative">
         <a
           [routerLink]="item.route"
-          routerLinkActive="text-brand-orange"
-          class="inline-flex items-center gap-1 rounded px-3 py-2 text-sm font-semibold text-brand-navy transition-colors hover:text-brand-orange"
+          routerLinkActive="text-brand-orange bg-brand-surface"
+          class="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-surface hover:text-brand-orange"
         >
           <span>{{ item.label }}</span>
-          <span class="text-[10px]" aria-hidden="true">▾</span>
+          <span class="text-[10px] transition-transform duration-200 group-hover:rotate-180" aria-hidden="true">▾</span>
         </a>
         <div
-          class="invisible absolute left-0 top-full z-40 min-w-56 rounded-md border border-brand-border bg-white py-2 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100"
+          class="invisible absolute left-0 top-full z-40 mt-1 min-w-64 translate-y-1 rounded-xl border border-slate-200/90 bg-white/98 p-1.5 opacity-0 shadow-xl backdrop-blur-md transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
         >
           @for (child of item.children; track child.route) {
             <a
               [routerLink]="child.route"
               routerLinkActive="bg-brand-surface text-brand-orange font-semibold"
-              class="block px-4 py-2 text-sm text-brand-charcoal hover:bg-brand-surface hover:text-brand-navy"
+              class="block rounded-lg px-3.5 py-2 text-sm text-brand-charcoal transition-colors hover:bg-brand-surface hover:text-brand-navy"
             >
               {{ child.label }}
             </a>
@@ -27,9 +27,9 @@
     } @else {
       <a
         [routerLink]="item.route"
-        routerLinkActive="text-brand-orange"
+        routerLinkActive="text-brand-orange bg-brand-surface"
         [routerLinkActiveOptions]="{ exact: item.route === '/' }"
-        class="rounded px-3 py-2 text-sm font-semibold text-brand-navy transition-colors hover:text-brand-orange"
+        class="rounded-lg px-3 py-2 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-surface hover:text-brand-orange"
       >
         {{ item.label }}
       </a>

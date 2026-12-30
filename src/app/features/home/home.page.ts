@@ -1,4 +1,13 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { PublicApiService } from '../../core/services/public-api.service';
@@ -6,14 +15,12 @@ import { SeoService } from '../../core/services/seo.service';
 import { resolveMediaUrl } from '../../core/utils/media-url.util';
 import { HeroComponent } from '../../shared/components/hero.component';
 import { IndustryCardComponent } from '../../shared/components/industry-card.component';
-import { LoadingIndicatorComponent } from '../../shared/components/loading-indicator.component';
-import { ServiceCardComponent } from '../../shared/components/service-card.component';
+import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 import {
   ClientItem,
   CompanyProfile,
   GalleryItem,
   IndustryItem,
-  NdtServiceItem,
 } from '../../shared/models/domain.models';
 
 @Component({
@@ -22,22 +29,65 @@ import {
   imports: [
     RouterLink,
     HeroComponent,
-    ServiceCardComponent,
     IndustryCardComponent,
-    LoadingIndicatorComponent,
+    RevealOnScrollDirective,
   ],
   templateUrl: './home.page.html',
 })
 export class HomePage implements OnInit {
   private readonly publicApi = inject(PublicApiService);
   private readonly seo = inject(SeoService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
   protected readonly profile = signal<CompanyProfile | null>(null);
-  protected readonly featuredNdt = signal<NdtServiceItem[]>([]);
   protected readonly industries = signal<IndustryItem[]>([]);
   protected readonly galleryItems = signal<GalleryItem[]>([]);
   protected readonly clients = signal<ClientItem[]>([]);
+
+  protected readonly welcomeSlides = [
+    {
+      src: '/images/what-is-non-destructive-testing.jpg',
+      alt: 'Malla NDT Ultrasonic Flaw Detection & Field Inspection',
+    },
+    {
+      src: '/assets/images/services/conventional-ndt.jpg',
+      alt: 'Industrial Weld & Pipeline Non-Destructive Testing',
+    },
+    {
+      src: '/assets/images/services/advanced-ndt.jpg',
+      alt: 'Advanced Phased Array Ultrasonic Inspection',
+    },
+    {
+      src: '/assets/images/gallery/field-inspection-service.jpg',
+      alt: 'On-Site Field Inspection & Thickness Monitoring Operations',
+    },
+  ];
+  protected readonly activeWelcomeSlide = signal(0);
+  protected readonly welcomeSlideshowPaused = signal(false);
+
+  protected readonly activeGalleryIndex = signal(0);
+  protected readonly gallerySlideshowPaused = signal(false);
+  protected readonly activeGalleryItem = computed(() => {
+    const items = this.galleryItems();
+    if (items.length === 0) return null;
+    return items[this.activeGalleryIndex() % items.length];
+  });
+
+  protected readonly marqueeClients = computed(
+    (): Array<{ key: string; client: ClientItem }> => {
+      const list = this.clients();
+      if (list.length === 0) return [];
+      const base =
+        list.length >= 6
+          ? list
+          : Array.from({ length: Math.ceil(6 / list.length) }, () => list).flat();
+      return [0, 1].flatMap((half) =>
+        base.map((client, idx) => ({ key: `${half}-${idx}-${client._id}`, client })),
+      );
+    },
+  );
 
   protected readonly defaultWhyChooseUs = [
     'Experienced ASNT Level III professionals',
@@ -50,97 +100,86 @@ export class HomePage implements OnInit {
     'Customer-focused approach',
   ];
 
-  protected readonly servicePillars = [
-    {
-      code: 'CNDT',
-      badge: 'Core Methods',
-      title: 'Conventional NDT',
-      summary: 'UT, MT, PT, VT, Ultrasonic Thickness Measurement, Vacuum Box, Hardness, and Video Borescope.',
-      imageUrl: '/assets/images/services/conventional-ndt.jpg',
-      route: '/services/conventional-ndt',
-    },
-    {
-      code: 'ANDT',
-      badge: 'Specialised',
-      title: 'Advanced & Specialised NDT',
-      summary: 'PAUT, TOFD, Eddy Current Testing (ECT), Radiographic Testing (RT), PMI, and Heat Treatment aligned with ASNT & AWS standards.',
-      imageUrl: '/assets/images/services/advanced-ndt.jpg',
-      route: '/services/advanced-ndt',
-    },
-    {
-      code: 'CIVIL',
-      badge: 'Structural Health',
-      title: 'Civil NDT & Structural Assessment',
-      summary: 'UPV, Rebound Hammer, Half-Cell Potential, Rebar Locator, Concrete Thickness & Core Coordination.',
-      imageUrl: '/assets/images/services/civil-ndt.jpg',
-      route: '/services/civil-ndt',
-    },
-    {
-      code: 'CM',
-      badge: 'Predictive',
-      title: 'Condition Monitoring',
-      summary: 'Pipeline & Vessel Thickness Monitoring, Vibration Analysis, Noise Monitoring, Drone & Thermography.',
-      imageUrl: '/assets/images/gallery/field-inspection-service.jpg',
-      route: '/services/condition-monitoring',
-    },
-    {
-      code: 'L-III',
-      badge: 'Advisory',
-      title: 'Level III Consultancy',
-      summary: 'NDT procedure preparation, written practice support, inspection planning, and technical audits.',
-      imageUrl: '/assets/images/services/consultancy-tpi.jpg',
-      route: '/services/consultancy',
-    },
-    {
-      code: 'TPI',
-      badge: 'Surveillance',
-      title: 'Third Party Inspection',
-      summary: 'Independent stage and final inspection for fabrication, manufacturing, welding (AWS D1.1), and pressure equipment.',
-      imageUrl: '/images/ndt-jobs-for-ut.webp.webp',
-      route: '/services/third-party-inspection',
-    },
-    {
-      code: 'MPS',
-      badge: 'Workforce',
-      title: 'Man Power Supply',
-      summary: 'Deployment of qualified and trained ASNT / AWS NDT Engineers, Technicians, Welding Inspectors, and QA/QC professionals.',
-      imageUrl: '/assets/images/gallery/industrial-event.jpg',
-      route: '/services/man-power-supply',
-    },
-    {
-      code: 'OTH',
-      badge: 'Custom Scope',
-      title: 'Other Engineering Services',
-      summary: 'Tailored NDT, AWS structural weld inspection, shutdown QA/QC support, and specialised industrial testing.',
-      imageUrl: '/images/1-IMG-1-.webp',
-      route: '/services/others',
-    },
-  ];
-
   ngOnInit(): void {
     this.seo.update({
       title: 'Malla NDT Pvt. Ltd. | Precision in Inspection. Confidence in Integrity.',
       description:
-        'Malla NDT Pvt. Ltd. provides Conventional & Advanced NDT, Civil NDT, Third Party Inspection, ASNT Level III Consultancy, and NDT Training across India.',
+        'Malla NDT Pvt. Ltd. provides Conventional & Advanced NDT, Civil NDT, Third Party Inspection, Level 3 Consultancy, and NDT Training across India.',
       canonicalPath: '/',
     });
 
     forkJoin({
       profile: this.publicApi.getCompanyProfile().pipe(catchError(() => of(null))),
-      ndt: this.publicApi.getNdtServices().pipe(catchError(() => of(null))),
       industries: this.publicApi.getIndustries().pipe(catchError(() => of(null))),
       gallery: this.publicApi.getGallery().pipe(catchError(() => of(null))),
       clients: this.publicApi.getClients().pipe(catchError(() => of(null))),
-    }).subscribe(({ profile, ndt, industries, gallery, clients }) => {
+    }).subscribe(({ profile, industries, gallery, clients }) => {
       if (profile?.data) this.profile.set(profile.data);
-      if (ndt?.data) this.featuredNdt.set(ndt.data.slice(0, 6));
       if (industries?.data) this.industries.set(industries.data);
       if (gallery?.data) {
         this.galleryItems.set(gallery.data.filter((item) => item.category !== 'MACHINES'));
+        this.startGallerySlideshow();
       }
-      if (clients?.data) this.clients.set(clients.data);
+      if (clients?.data) {
+        this.clients.set(clients.data);
+      }
+      this.startWelcomeSlideshow();
       this.loading.set(false);
     });
+  }
+
+  protected selectWelcomeSlide(idx: number): void {
+    this.activeWelcomeSlide.set(idx);
+  }
+
+  protected pauseWelcomeSlideshow(paused: boolean): void {
+    this.welcomeSlideshowPaused.set(paused);
+  }
+
+  protected nextGallerySlide(): void {
+    const count = this.galleryItems().length;
+    if (count <= 1) return;
+    this.activeGalleryIndex.set((this.activeGalleryIndex() + 1) % count);
+  }
+
+  protected prevGallerySlide(): void {
+    const count = this.galleryItems().length;
+    if (count <= 1) return;
+    this.activeGalleryIndex.set((this.activeGalleryIndex() - 1 + count) % count);
+  }
+
+  protected selectGallerySlide(idx: number): void {
+    this.activeGalleryIndex.set(idx);
+  }
+
+  protected pauseGallerySlideshow(paused: boolean): void {
+    this.gallerySlideshowPaused.set(paused);
+  }
+
+  private startWelcomeSlideshow(): void {
+    if (!isPlatformBrowser(this.platformId) || this.welcomeSlides.length <= 1) {
+      return;
+    }
+    const intervalId = setInterval(() => {
+      if (!this.welcomeSlideshowPaused()) {
+        this.activeWelcomeSlide.set((this.activeWelcomeSlide() + 1) % this.welcomeSlides.length);
+      }
+    }, 3200);
+
+    this.destroyRef.onDestroy(() => clearInterval(intervalId));
+  }
+
+  private startGallerySlideshow(): void {
+    if (!isPlatformBrowser(this.platformId) || this.galleryItems().length <= 1) {
+      return;
+    }
+    const intervalId = setInterval(() => {
+      if (!this.gallerySlideshowPaused()) {
+        this.nextGallerySlide();
+      }
+    }, 3600);
+
+    this.destroyRef.onDestroy(() => clearInterval(intervalId));
   }
 
   protected resolveUrl(url?: string): string {

@@ -6,12 +6,19 @@ import { SeoService } from '../../core/services/seo.service';
 import { HeroComponent } from '../../shared/components/hero.component';
 import { LoadingIndicatorComponent } from '../../shared/components/loading-indicator.component';
 import { ServiceCardComponent } from '../../shared/components/service-card.component';
+import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 import { TrainingCourseItem } from '../../shared/models/domain.models';
 
 @Component({
   selector: 'malla-training-courses-page',
   standalone: true,
-  imports: [RouterLink, HeroComponent, ServiceCardComponent, LoadingIndicatorComponent],
+  imports: [
+    RouterLink,
+    HeroComponent,
+    ServiceCardComponent,
+    LoadingIndicatorComponent,
+    RevealOnScrollDirective,
+  ],
   templateUrl: './training-courses.page.html',
 })
 export class TrainingCoursesPage implements OnInit {

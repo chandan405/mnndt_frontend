@@ -12,7 +12,7 @@
     <div class="grid gap-10 lg:grid-cols-3">
       <div class="lg:col-span-2 space-y-6">
         @for (srv of services(); track srv._id) {
-          <article class="overflow-hidden rounded-lg border border-brand-border bg-white">
+          <article class="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs transition-shadow hover:shadow-md">
             @if (srv.heroImageUrl) {
               <img
                 [src]="resolveUrl(srv.heroImageUrl)"
@@ -69,7 +69,7 @@
         }
       </div>
 
-      <aside class="rounded-lg border border-brand-border bg-brand-surface p-6">
+      <aside class="rounded-xl border border-slate-200/90 bg-brand-surface p-6 shadow-xs self-start">
         <h3 class="font-display text-lg font-bold text-brand-navy">
           Request {{ pageTitle() }} Proposal
         </h3>

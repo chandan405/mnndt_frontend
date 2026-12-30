@@ -13,9 +13,9 @@ const SERVICE_OPTIONS = [
   'Time of Flight Diffraction (TOFD)',
   'Civil NDT & Structural Health Assessment',
   'Condition Monitoring',
-  'ASNT Level III Consultancy',
+  'Level III Consultancy',
   'Third Party Inspection (TPI)',
-  'Man Power Supply (Qualified and Trained Professionals)',
+  'Manpower Supply (Qualified and Certified Professionals)',
   'NDT Training',
   'Others',
 ];

@@ -1,14 +1,31 @@
 <a
   [routerLink]="link()"
-  class="group flex h-full flex-col justify-between rounded-lg border border-brand-border bg-white p-5 transition-all hover:border-brand-navy hover:shadow-md"
+  class="group relative flex h-full min-h-[205px] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-brand-navy-dark p-6 text-white shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:border-brand-orange/70 hover:shadow-2xl"
 >
-  <div>
-    <h3 class="font-display text-base font-bold text-brand-navy group-hover:text-brand-orange">
+  <img
+    [src]="resolvedImage()"
+    [alt]="name() + ' NDT inspection background'"
+    loading="lazy"
+    class="absolute inset-0 h-full w-full object-cover opacity-90 transition-all duration-500 group-hover:scale-105 group-hover:opacity-100"
+  />
+  <div
+    class="absolute inset-0 bg-gradient-to-tr from-[#040B16]/75 via-[#092C5C]/45 to-[#F47721]/25 transition-all duration-300 group-hover:from-[#040B16]/65 group-hover:via-[#092C5C]/35 group-hover:to-[#F47721]/35"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-brand-orange to-amber-400 transition-transform duration-500 group-hover:scale-x-100"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10">
+    <div class="mb-3 h-1 w-10 rounded-full bg-gradient-to-r from-brand-orange to-amber-400 transition-all duration-300 group-hover:w-16 group-hover:from-white group-hover:to-brand-orange-light"></div>
+    <h3 class="font-display text-base font-bold text-white drop-shadow-xs transition-colors group-hover:text-amber-200">
       {{ name() }}
     </h3>
-    <p class="mt-2 text-sm text-brand-slate">{{ description() }}</p>
+    <p class="mt-2 text-sm leading-relaxed text-slate-100 drop-shadow-xs">{{ description() }}</p>
   </div>
-  <span class="mt-4 inline-flex items-center text-xs font-semibold text-brand-navy group-hover:text-brand-orange">
-    Explore Inspection Capabilities →
+  <span class="relative z-10 mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 drop-shadow-xs transition-colors group-hover:text-white">
+    <span>Explore Inspection Capabilities</span>
+    <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
   </span>
 </a>

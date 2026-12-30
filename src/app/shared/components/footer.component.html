@@ -1,62 +1,80 @@
-<footer class="border-t border-brand-border bg-brand-navy text-slate-200">
-  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+<footer class="relative overflow-hidden border-t border-brand-border bg-brand-navy-dark text-slate-200">
+  <img
+    src="/assets/images/hero-industrial-facility.jpg"
+    alt=""
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
+  />
+  <div
+    class="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#040B16]/68 via-[#092C5C]/52 to-[#040B16]/72"
+    aria-hidden="true"
+  ></div>
+  <div class="relative z-10 h-1 w-full overflow-hidden bg-gradient-to-r from-brand-navy via-brand-orange to-brand-navy">
+    <div class="animate-scan-sweep h-full w-1/3 bg-gradient-to-r from-transparent via-white/70 to-transparent"></div>
+  </div>
+  <div class="bg-tech-grid-animated pointer-events-none absolute inset-0 opacity-50" aria-hidden="true"></div>
+
+  <div class="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
     <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
       <div>
         <div class="flex items-center gap-3">
-          <img src="assets/images/brand/malla-ndt-mn-mark.png" alt="Malla NDT Logo"
-            class="h-10 w-10 rounded bg-white p-1 object-contain" />
+          <img
+            src="assets/images/brand/malla-ndt-mn-mark.png"
+            alt="Malla NDT Logo"
+            class="h-11 w-11 rounded-lg bg-white p-1.5 object-contain shadow-sm"
+          />
           <div>
             <p class="font-display text-base font-bold text-white">Malla NDT Pvt. Ltd.</p>
-            <p class="text-xs text-brand-orange">Est. 2026 • India</p>
+            <p class="text-xs font-semibold text-brand-orange">Est. 2026 • India</p>
           </div>
         </div>
         <p class="mt-4 text-sm leading-relaxed text-slate-300">
           Precision in Inspection. Confidence in Integrity. Beyond Inspection. Building Trust.
-          Non-Destructive Testing (ASNT / AWS / ASTM / API), industrial inspection, civil NDT,
-          consultancy, manpower supply, and training services across India.
+          Non-Destructive Testing, Industrial Inspection, Civil NDT, Level 3 Consultancy, Manpower
+          Supply, and Training Services Across India.
         </p>
       </div>
 
       <div>
-        <h3 class="text-xs font-bold tracking-wider text-white uppercase">Services</h3>
-        <ul class="mt-4 space-y-2 text-sm text-slate-300">
+        <h3 class="text-xs font-bold tracking-widest text-white uppercase">Services</h3>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-300">
           <li>
-            <a routerLink="/services/conventional-ndt" class="hover:text-brand-orange">
+            <a routerLink="/services/conventional-ndt" class="transition-colors hover:text-brand-orange">
               Conventional NDT
             </a>
           </li>
           <li>
-            <a routerLink="/services/advanced-ndt" class="hover:text-brand-orange">
-              Advanced & Specialised NDT
+            <a routerLink="/services/advanced-ndt" class="transition-colors hover:text-brand-orange">
+              Advanced &amp; Specialised NDT
             </a>
           </li>
           <li>
-            <a routerLink="/services/civil-ndt" class="hover:text-brand-orange">
-              Civil NDT & Structural Health
+            <a routerLink="/services/civil-ndt" class="transition-colors hover:text-brand-orange">
+              Civil NDT &amp; Structural Health
             </a>
           </li>
           <li>
-            <a routerLink="/services/condition-monitoring" class="hover:text-brand-orange">
+            <a routerLink="/services/condition-monitoring" class="transition-colors hover:text-brand-orange">
               Condition Monitoring
             </a>
           </li>
           <li>
-            <a routerLink="/services/consultancy" class="hover:text-brand-orange">
+            <a routerLink="/services/consultancy" class="transition-colors hover:text-brand-orange">
               Level III Consultancy
             </a>
           </li>
           <li>
-            <a routerLink="/services/third-party-inspection" class="hover:text-brand-orange">
+            <a routerLink="/services/third-party-inspection" class="transition-colors hover:text-brand-orange">
               Third Party Inspection
             </a>
           </li>
           <li>
-            <a routerLink="/services/man-power-supply" class="hover:text-brand-orange">
-              Man Power Supply
+            <a routerLink="/services/man-power-supply" class="transition-colors hover:text-brand-orange">
+              Manpower Supply
             </a>
           </li>
           <li>
-            <a routerLink="/services/others" class="hover:text-brand-orange">
+            <a routerLink="/services/others" class="transition-colors hover:text-brand-orange">
               Others
             </a>
           </li>
@@ -64,37 +82,59 @@
       </div>
 
       <div>
-        <h3 class="text-xs font-bold tracking-wider text-white uppercase">Organization</h3>
-        <ul class="mt-4 space-y-2 text-sm text-slate-300">
-          <li><a routerLink="/about/company-profile" class="hover:text-brand-orange">Company Profile</a></li>
-          <li><a routerLink="/about/vision-mission" class="hover:text-brand-orange">Our Vision</a></li>
-          <li><a routerLink="/about/leadership" class="hover:text-brand-orange">Leadership</a></li>
-          <li><a routerLink="/industries" class="hover:text-brand-orange">Industries We Serve</a></li>
-          <li><a routerLink="/training" class="hover:text-brand-orange">NDT Training</a></li>
-          <li><a routerLink="/gallery" class="hover:text-brand-orange">Gallery</a></li>
+        <h3 class="text-xs font-bold tracking-widest text-white uppercase">Organization</h3>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-300">
+          <li>
+            <a routerLink="/about/company-profile" class="transition-colors hover:text-brand-orange">
+              Company Profile
+            </a>
+          </li>
+          <li>
+            <a routerLink="/about/vision-mission" class="transition-colors hover:text-brand-orange">
+              Our Vision
+            </a>
+          </li>
+          <li>
+            <a routerLink="/about/leadership" class="transition-colors hover:text-brand-orange">
+              Leadership
+            </a>
+          </li>
+          <li>
+            <a routerLink="/industries" class="transition-colors hover:text-brand-orange">
+              Industries We Serve
+            </a>
+          </li>
+          <li>
+            <a routerLink="/training/courses" class="transition-colors hover:text-brand-orange">
+              NDT Training
+            </a>
+          </li>
+          <li>
+            <a routerLink="/gallery" class="transition-colors hover:text-brand-orange">
+              Gallery
+            </a>
+          </li>
         </ul>
       </div>
 
       <div>
-        <h3 class="text-xs font-bold tracking-wider text-white uppercase">Offices & Contact</h3>
+        <h3 class="text-xs font-bold tracking-widest text-white uppercase">Head Office &amp; Contact</h3>
         <div class="mt-4 space-y-3 text-sm text-slate-300">
-          <div>
+          <div class="rounded-lg border border-white/10 bg-white/5 p-3">
             <p class="font-semibold text-white">Head Office (Odisha)</p>
-            <p>Plot no-179 Samagola, Kujang, Kujang, Jagatsinghapur- 754141, Odisha</p>
+            <p class="mt-0.5 text-xs text-slate-300">
+              Plot no-179 Samagola, Kujang, Kujang, Jagatsinghapur- 754141, Odisha
+            </p>
           </div>
-          <div>
-            <p class="font-semibold text-white">Branch Office (Gujarat)</p>
-            <p>Juno Kuvo, Old Block No. 2214, Shertha, Dist. Gandhinagar, Gujarat – 382423</p>
-          </div>
-          <p>
+          <p class="pt-1">
             Phone:
-            <a href="tel:+919777854338" class="text-white hover:text-brand-orange">
+            <a href="tel:+919777854338" class="font-semibold text-white hover:text-brand-orange">
               +91 97778 54338
             </a>
           </p>
           <p>
             Email:
-            <a href="mailto:info.mallandt@gmail.com" class="text-white hover:text-brand-orange">
+            <a href="mailto:info.mallandt@gmail.com" class="font-semibold text-white hover:text-brand-orange">
               info.mallandt&#64;gmail.com
             </a>
           </p>
@@ -103,12 +143,15 @@
     </div>
 
     <div
-      class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row">
+      class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row"
+    >
       <p>&copy; 2026 Malla NDT Pvt. Ltd. All rights reserved.</p>
       <div class="flex gap-6">
-        <a routerLink="/privacy-policy" class="hover:text-white">Privacy Policy</a>
-        <a routerLink="/terms-and-conditions" class="hover:text-white">Terms & Conditions</a>
-        <a routerLink="/contact" class="hover:text-white">Contact Us</a>
+        <a routerLink="/privacy-policy" class="transition-colors hover:text-white">Privacy Policy</a>
+        <a routerLink="/terms-and-conditions" class="transition-colors hover:text-white">
+          Terms &amp; Conditions
+        </a>
+        <a routerLink="/contact" class="transition-colors hover:text-white">Contact Us</a>
       </div>
     </div>
   </div>

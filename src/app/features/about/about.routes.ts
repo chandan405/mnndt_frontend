@@ -7,6 +7,6 @@ export const ABOUT_ROUTES: Routes = [
   { path: 'vision-mission', component: AboutPage, data: { section: 'vision-mission' } },
   { path: 'leadership', component: AboutPage, data: { section: 'leadership' } },
   { path: 'our-team', redirectTo: 'company-profile', pathMatch: 'full' },
-  { path: 'quality-policy', component: AboutPage, data: { section: 'quality-policy' } },
-  { path: 'safety-commitment', component: AboutPage, data: { section: 'safety-commitment' } },
+  { path: 'quality-policy', redirectTo: 'vision-mission', pathMatch: 'full' },
+  { path: 'safety-commitment', redirectTo: 'vision-mission', pathMatch: 'full' },
 ];
