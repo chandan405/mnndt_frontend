@@ -46,27 +46,6 @@ export class HomePage implements OnInit {
   protected readonly galleryItems = signal<GalleryItem[]>([]);
   protected readonly clients = signal<ClientItem[]>([]);
 
-  protected readonly welcomeSlides = [
-    {
-      src: '/images/what-is-non-destructive-testing.jpg',
-      alt: 'Malla NDT Ultrasonic Flaw Detection & Field Inspection',
-    },
-    {
-      src: '/assets/images/services/conventional-ndt.jpg',
-      alt: 'Industrial Weld & Pipeline Non-Destructive Testing',
-    },
-    {
-      src: '/assets/images/services/advanced-ndt.jpg',
-      alt: 'Advanced Phased Array Ultrasonic Inspection',
-    },
-    {
-      src: '/assets/images/gallery/field-inspection-service.jpg',
-      alt: 'On-Site Field Inspection & Thickness Monitoring Operations',
-    },
-  ];
-  protected readonly activeWelcomeSlide = signal(0);
-  protected readonly welcomeSlideshowPaused = signal(false);
-
   protected readonly activeGalleryIndex = signal(0);
   protected readonly gallerySlideshowPaused = signal(false);
   protected readonly activeGalleryItem = computed(() => {
@@ -104,7 +83,7 @@ export class HomePage implements OnInit {
     this.seo.update({
       title: 'Malla NDT Pvt. Ltd. | Precision in Inspection. Confidence in Integrity.',
       description:
-        'Malla NDT Pvt. Ltd. provides Conventional & Advanced NDT, Civil NDT, Third Party Inspection, Level 3 Consultancy, and NDT Training across India.',
+        'Malla NDT Pvt. Ltd. provides Conventional & Advanced NDT, Civil NDT, Third Party Inspection, Level III Consultancy, and NDT Training across India.',
       canonicalPath: '/',
     });
 
@@ -123,17 +102,8 @@ export class HomePage implements OnInit {
       if (clients?.data) {
         this.clients.set(clients.data);
       }
-      this.startWelcomeSlideshow();
       this.loading.set(false);
     });
-  }
-
-  protected selectWelcomeSlide(idx: number): void {
-    this.activeWelcomeSlide.set(idx);
-  }
-
-  protected pauseWelcomeSlideshow(paused: boolean): void {
-    this.welcomeSlideshowPaused.set(paused);
   }
 
   protected nextGallerySlide(): void {
@@ -156,17 +126,14 @@ export class HomePage implements OnInit {
     this.gallerySlideshowPaused.set(paused);
   }
 
-  private startWelcomeSlideshow(): void {
-    if (!isPlatformBrowser(this.platformId) || this.welcomeSlides.length <= 1) {
-      return;
-    }
-    const intervalId = setInterval(() => {
-      if (!this.welcomeSlideshowPaused()) {
-        this.activeWelcomeSlide.set((this.activeWelcomeSlide() + 1) % this.welcomeSlides.length);
-      }
-    }, 3200);
-
-    this.destroyRef.onDestroy(() => clearInterval(intervalId));
+  protected galleryCategoryLabel(category: GalleryItem['category']): string {
+    const labels: Record<GalleryItem['category'], string> = {
+      TRAINING: 'NDT Training',
+      EVENTS: 'Events & Seminars',
+      SERVICES: 'Field Services',
+      MACHINES: 'Equipment',
+    };
+    return labels[category] ?? category;
   }
 
   private startGallerySlideshow(): void {

@@ -32,7 +32,6 @@ export const PUBLIC_NAV_ITEMS: NavItem[] = [
         label: 'Manpower Supply (Qualified and Certified Professionals)',
         route: '/services/man-power-supply',
       },
-      { label: 'Others', route: '/services/others' },
     ],
   },
   { label: 'Industries', route: '/industries' },

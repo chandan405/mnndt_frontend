@@ -191,6 +191,24 @@ export class AdminApiService {
     return this.http.get<ApiSuccessResponse<IndustryItem[]>>(`${this.baseUrl}/industries`);
   }
 
+  createIndustry(payload: Partial<IndustryItem>): Observable<ApiSuccessResponse<IndustryItem>> {
+    return this.http.post<ApiSuccessResponse<IndustryItem>>(`${this.baseUrl}/industries`, payload);
+  }
+
+  updateIndustry(
+    id: string,
+    payload: Partial<IndustryItem>,
+  ): Observable<ApiSuccessResponse<IndustryItem>> {
+    return this.http.patch<ApiSuccessResponse<IndustryItem>>(
+      `${this.baseUrl}/industries/${id}`,
+      payload,
+    );
+  }
+
+  deleteIndustry(id: string): Observable<ApiSuccessResponse<null>> {
+    return this.http.delete<ApiSuccessResponse<null>>(`${this.baseUrl}/industries/${id}`);
+  }
+
   getProjects(): Observable<ApiSuccessResponse<ProjectItem[]>> {
     return this.http.get<ApiSuccessResponse<ProjectItem[]>>(`${this.baseUrl}/projects`);
   }

@@ -19,6 +19,15 @@
         + Add Service
       </button>
     }
+    @if (section() === 'industries' && authService.hasPermission('industries.create')) {
+      <button
+        type="button"
+        (click)="openAddIndustryModal()"
+        class="rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover"
+      >
+        + Add Industry
+      </button>
+    }
     @if (section() === 'projects') {
       <button
         type="button"
@@ -286,17 +295,105 @@
       @case ('industries') {
         <malla-data-table
           [columns]="[
+            { key: 'img', label: 'Image' },
             { key: 'name', label: 'Industry' },
             { key: 'summary', label: 'Overview' },
-            { key: 'note', label: 'Clarification Note' }
+            { key: 'note', label: 'Clarification Note' },
+            { key: 'status', label: 'Published' },
+            { key: 'upload', label: 'Update Image' },
+            { key: 'actions', label: 'Actions' }
           ]"
           [empty]="industries().length === 0"
         >
           @for (ind of industries(); track ind._id) {
             <tr>
+              <td class="px-4 py-2">
+                @if (ind.heroImageUrl) {
+                  <img
+                    [src]="resolveUrl(ind.heroImageUrl)"
+                    [alt]="ind.name"
+                    class="h-10 w-16 rounded border border-brand-border object-cover"
+                  />
+                } @else {
+                  <span class="text-xs text-brand-slate">No image</span>
+                }
+              </td>
               <td class="px-4 py-3 font-semibold text-brand-navy">{{ ind.name }}</td>
               <td class="px-4 py-3 text-xs">{{ ind.shortDescription }}</td>
               <td class="px-4 py-3 text-xs text-amber-800">{{ ind.clarificationNote || '—' }}</td>
+              <td class="px-4 py-3">
+                @if (authService.hasPermission('industries.update')) {
+                  <button
+                    type="button"
+                    (click)="toggleIndustryPublished(ind)"
+                    class="rounded px-2 py-0.5 text-xs font-semibold"
+                    [class.bg-emerald-100]="ind.isPublished !== false"
+                    [class.text-emerald-800]="ind.isPublished !== false"
+                    [class.bg-slate-100]="ind.isPublished === false"
+                    [class.text-slate-700]="ind.isPublished === false"
+                  >
+                    {{ ind.isPublished === false ? 'Hidden' : 'Published' }}
+                  </button>
+                } @else {
+                  <span
+                    class="rounded px-2 py-0.5 text-xs font-semibold"
+                    [class.bg-emerald-100]="ind.isPublished !== false"
+                    [class.text-emerald-800]="ind.isPublished !== false"
+                    [class.bg-slate-100]="ind.isPublished === false"
+                    [class.text-slate-700]="ind.isPublished === false"
+                  >
+                    {{ ind.isPublished === false ? 'Hidden' : 'Published' }}
+                  </span>
+                }
+              </td>
+              <td class="px-4 py-3">
+                @if (authService.hasPermission('industries.update')) {
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <label class="cursor-pointer rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
+                      Upload Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        class="hidden"
+                        (change)="uploadIndustryImage(ind, $event)"
+                      />
+                    </label>
+                    @if (ind.heroImageUrl) {
+                      <button
+                        type="button"
+                        (click)="removeIndustryImage(ind)"
+                        class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
+                      >
+                        Remove Img
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <span class="text-[11px] text-brand-slate">Read only</span>
+                }
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  @if (authService.hasPermission('industries.update')) {
+                    <button
+                      type="button"
+                      (click)="openEditIndustryModal(ind)"
+                      class="rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+                    >
+                      Edit
+                    </button>
+                  }
+                  @if (authService.hasPermission('industries.delete')) {
+                    <button
+                      type="button"
+                      (click)="confirmDeleteIndustry(ind)"
+                      class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
+                    >
+                      Delete
+                    </button>
+                  }
+                </div>
+              </td>
             </tr>
           }
         </malla-data-table>
@@ -1128,5 +1225,168 @@
     confirmLabel="Delete"
     (confirmed)="deleteService()"
     (cancelled)="serviceDeletingItem.set(null)"
+  />
+
+  <malla-modal
+    [open]="industryModalOpen()"
+    [title]="editingIndustryId() ? 'Edit Industry' : 'Add Industry'"
+    size="lg"
+    (closed)="closeIndustryModal()"
+  >
+    <form (ngSubmit)="saveIndustry()" class="space-y-3 text-xs">
+      <div class="flex items-center gap-4 rounded border border-brand-border bg-brand-surface p-3">
+        @if (industryForm.heroImageUrl) {
+          <img
+            [src]="resolveUrl(industryForm.heroImageUrl)"
+            [alt]="industryForm.name || 'Industry Image'"
+            class="h-14 w-24 shrink-0 rounded border border-brand-border object-cover"
+          />
+        } @else {
+          <div
+            class="flex h-14 w-24 shrink-0 items-center justify-center rounded border border-brand-border bg-white text-[11px] font-semibold text-brand-slate"
+          >
+            No Image
+          </div>
+        }
+        <div class="flex flex-wrap items-center gap-2">
+          <label
+            class="cursor-pointer rounded border border-brand-border bg-white px-3 py-1.5 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+          >
+            {{ industryUploading() ? 'Uploading...' : 'Upload Image' }}
+            <input
+              type="file"
+              accept="image/*"
+              class="hidden"
+              (change)="uploadIndustryFormPhoto($event)"
+            />
+          </label>
+          @if (industryForm.heroImageUrl) {
+            <button
+              type="button"
+              (click)="industryForm.heroImageUrl = ''"
+              class="rounded border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+            >
+              Remove Image
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div class="sm:col-span-2">
+          <label class="mb-1 block font-semibold text-brand-navy">Industry Name *</label>
+          <input
+            name="indName"
+            [(ngModel)]="industryForm.name"
+            placeholder="e.g. Oil and Gas"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+            required
+          />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Display Order</label>
+          <input
+            name="indOrder"
+            type="number"
+            [(ngModel)]="industryForm.displayOrder"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">Short Description *</label>
+        <textarea
+          name="indShort"
+          rows="2"
+          [(ngModel)]="industryForm.shortDescription"
+          placeholder="Concise sector overview for cards..."
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          required
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">Detailed Overview *</label>
+        <textarea
+          name="indOverview"
+          rows="3"
+          [(ngModel)]="industryForm.overview"
+          placeholder="Detailed engineering & NDT inspection overview for this sector..."
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          required
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">Clarification Note</label>
+        <input
+          name="indNote"
+          [(ngModel)]="industryForm.clarificationNote"
+          placeholder="Optional note or compliance clarification..."
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+        />
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Inspection Requirements (one per line)
+          </label>
+          <textarea
+            name="indReqs"
+            rows="3"
+            [(ngModel)]="industryForm.inspectionRequirementsText"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Verified Capabilities (one per line)
+          </label>
+          <textarea
+            name="indCaps"
+            rows="3"
+            [(ngModel)]="industryForm.verifiedCapabilitiesText"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2 pt-1 font-semibold text-brand-navy">
+        <input name="indPublished" type="checkbox" [(ngModel)]="industryForm.isPublished" />
+        Published on Public Site
+      </label>
+
+      <div class="flex justify-end gap-2 pt-3">
+        <button
+          type="button"
+          (click)="closeIndustryModal()"
+          class="rounded border border-brand-border px-4 py-2 text-xs font-semibold text-brand-charcoal hover:bg-brand-surface"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="industrySaving() || industryUploading()"
+          class="rounded bg-brand-orange px-5 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+        >
+          {{ industrySaving() ? 'Saving...' : editingIndustryId() ? 'Save Changes' : 'Add Industry' }}
+        </button>
+      </div>
+    </form>
+  </malla-modal>
+
+  <malla-confirmation-dialog
+    [open]="!!industryDeletingItem()"
+    title="Delete Industry"
+    [message]="
+      'Are you sure you want to delete ' +
+      (industryDeletingItem()?.name ?? 'this industry') +
+      '?'
+    "
+    confirmLabel="Delete"
+    (confirmed)="deleteIndustry()"
+    (cancelled)="industryDeletingItem.set(null)"
   />
 </div>

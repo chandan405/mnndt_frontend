@@ -83,6 +83,30 @@ const createEmptyServiceForm = (): ServiceFormState => ({
   isPublished: true,
 });
 
+interface IndustryFormState {
+  name: string;
+  shortDescription: string;
+  overview: string;
+  clarificationNote: string;
+  inspectionRequirementsText: string;
+  verifiedCapabilitiesText: string;
+  heroImageUrl: string;
+  displayOrder: number;
+  isPublished: boolean;
+}
+
+const createEmptyIndustryForm = (): IndustryFormState => ({
+  name: '',
+  shortDescription: '',
+  overview: '',
+  clarificationNote: '',
+  inspectionRequirementsText: '',
+  verifiedCapabilitiesText: '',
+  heroImageUrl: '',
+  displayOrder: 0,
+  isPublished: true,
+});
+
 interface TeamFormState {
   fullName: string;
   designation: string;
@@ -153,6 +177,12 @@ export class AdminCatalogPage implements OnInit {
   protected readonly serviceUploading = signal(false);
   protected readonly serviceDeletingItem = signal<ServiceItem | null>(null);
 
+  protected readonly industryModalOpen = signal(false);
+  protected readonly editingIndustryId = signal<string | null>(null);
+  protected readonly industrySaving = signal(false);
+  protected readonly industryUploading = signal(false);
+  protected readonly industryDeletingItem = signal<IndustryItem | null>(null);
+
   protected readonly projectModalOpen = signal(false);
   protected readonly teamModalOpen = signal(false);
   protected readonly editingTeamId = signal<string | null>(null);
@@ -161,6 +191,7 @@ export class AdminCatalogPage implements OnInit {
 
   protected ndtForm: NdtFormState = createEmptyNdtForm();
   protected serviceForm: ServiceFormState = createEmptyServiceForm();
+  protected industryForm: IndustryFormState = createEmptyIndustryForm();
   protected newProject = { title: '', location: '', scopeSummary: '', isPublished: true };
   protected teamForm: TeamFormState = createEmptyTeamForm();
 
@@ -799,6 +830,168 @@ export class AdminCatalogPage implements OnInit {
       },
       error: (err: { error?: { message?: string } }) =>
         this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete logo.'),
+    });
+  }
+
+  protected toggleIndustryPublished(ind: IndustryItem): void {
+    this.adminApi
+      .updateIndustry(ind._id, { isPublished: !(ind.isPublished ?? true) })
+      .subscribe(() => {
+        this.toast.success('Updated', `${ind.name} visibility toggled`);
+        this.loadSection('industries');
+      });
+  }
+
+  protected openAddIndustryModal(): void {
+    this.editingIndustryId.set(null);
+    this.industryForm = createEmptyIndustryForm();
+    this.industryModalOpen.set(true);
+  }
+
+  protected openEditIndustryModal(ind: IndustryItem): void {
+    this.editingIndustryId.set(ind._id);
+    this.industryForm = {
+      name: ind.name,
+      shortDescription: ind.shortDescription,
+      overview: ind.overview,
+      clarificationNote: ind.clarificationNote ?? '',
+      inspectionRequirementsText: (ind.inspectionRequirements ?? []).join('\n'),
+      verifiedCapabilitiesText: (ind.verifiedCapabilities ?? []).join('\n'),
+      heroImageUrl: ind.heroImageUrl ?? '',
+      displayOrder: ind.displayOrder ?? 0,
+      isPublished: ind.isPublished ?? true,
+    };
+    this.industryModalOpen.set(true);
+  }
+
+  protected closeIndustryModal(): void {
+    this.industryModalOpen.set(false);
+    this.editingIndustryId.set(null);
+  }
+
+  protected uploadIndustryFormPhoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.industryUploading.set(true);
+    this.adminApi
+      .uploadMediaDirect(file, 'GENERAL', this.industryForm.name || file.name)
+      .subscribe({
+        next: (res) => {
+          input.value = '';
+          this.industryForm.heroImageUrl = res.data.url;
+          this.industryUploading.set(false);
+          this.toast.success('Image Uploaded', file.name);
+        },
+        error: (err: { error?: { message?: string } }) => {
+          input.value = '';
+          this.industryUploading.set(false);
+          this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.');
+        },
+      });
+  }
+
+  protected uploadIndustryImage(ind: IndustryItem, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.adminApi.uploadMediaDirect(file, 'GENERAL', ind.name).subscribe({
+      next: (res) => {
+        input.value = '';
+        this.adminApi.updateIndustry(ind._id, { heroImageUrl: res.data.url }).subscribe({
+          next: () => {
+            this.toast.success('Industry Image Updated', ind.name);
+            this.loadSection('industries');
+          },
+          error: (err: { error?: { message?: string } }) =>
+            this.toast.error('Update Failed', err.error?.message ?? 'Could not save image URL.'),
+        });
+      },
+      error: (err: { error?: { message?: string } }) => {
+        input.value = '';
+        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.');
+      },
+    });
+  }
+
+  protected removeIndustryImage(ind: IndustryItem): void {
+    this.adminApi.updateIndustry(ind._id, { heroImageUrl: '' }).subscribe({
+      next: () => {
+        this.toast.success('Image Removed', `${ind.name} image deleted. Upload a new one anytime.`);
+        this.loadSection('industries');
+      },
+      error: (err: { error?: { message?: string } }) =>
+        this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete image.'),
+    });
+  }
+
+  protected saveIndustry(): void {
+    const name = this.industryForm.name.trim();
+    const shortDescription = this.industryForm.shortDescription.trim();
+    const overview = this.industryForm.overview.trim();
+    if (!name || !shortDescription || !overview) {
+      this.toast.error(
+        'Validation Error',
+        'Industry Name, Short Description, and Overview are required.',
+      );
+      return;
+    }
+
+    const payload: Partial<IndustryItem> = {
+      name,
+      shortDescription,
+      overview,
+      clarificationNote: this.industryForm.clarificationNote.trim() || undefined,
+      inspectionRequirements: this.splitMultiValue(
+        this.industryForm.inspectionRequirementsText,
+        /\r?\n/,
+      ),
+      verifiedCapabilities: this.splitMultiValue(
+        this.industryForm.verifiedCapabilitiesText,
+        /\r?\n/,
+      ),
+      heroImageUrl: this.industryForm.heroImageUrl.trim() || undefined,
+      displayOrder: Math.trunc(Number(this.industryForm.displayOrder) || 0),
+      isPublished: this.industryForm.isPublished,
+    };
+
+    this.industrySaving.set(true);
+    const id = this.editingIndustryId();
+    const request$ = id
+      ? this.adminApi.updateIndustry(id, payload)
+      : this.adminApi.createIndustry(payload);
+
+    request$.subscribe({
+      next: () => {
+        this.industrySaving.set(false);
+        this.closeIndustryModal();
+        this.toast.success(id ? 'Industry Updated' : 'Industry Added', name);
+        this.loadSection('industries');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.industrySaving.set(false);
+        this.toast.error('Save Failed', err.error?.message ?? 'Could not save industry.');
+      },
+    });
+  }
+
+  protected confirmDeleteIndustry(ind: IndustryItem): void {
+    this.industryDeletingItem.set(ind);
+  }
+
+  protected deleteIndustry(): void {
+    const ind = this.industryDeletingItem();
+    if (!ind) return;
+    this.adminApi.deleteIndustry(ind._id).subscribe({
+      next: () => {
+        this.industryDeletingItem.set(null);
+        this.toast.success('Industry Removed', ind.name);
+        this.loadSection('industries');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.industryDeletingItem.set(null);
+        this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete industry.');
+      },
     });
   }
 }

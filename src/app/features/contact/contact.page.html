@@ -17,18 +17,19 @@
           </p>
         </div>
         <div class="border-t border-brand-border pt-4 text-sm space-y-1">
-          <p>
-            <span class="font-semibold text-brand-navy">Phone:</span>
-            <a href="tel:+919777854338" class="text-brand-navy hover:text-brand-orange">
-              {{ profile()?.primaryPhone || '+91 97778 54338' }}
-            </a>
-            @if ((profile()?.secondaryPhone || '+91 63705 41423') !== (profile()?.primaryPhone || '+91 97778 54338')) {
-              <span class="mx-1 text-brand-slate" aria-hidden="true">/</span>
-              <a href="tel:+916370541423" class="text-brand-navy hover:text-brand-orange">
-                {{ profile()?.secondaryPhone || '+91 63705 41423' }}
+          <div class="flex items-start gap-1.5 leading-relaxed">
+            <span class="shrink-0 font-semibold text-brand-navy">Phone:</span>
+            <div class="flex flex-col">
+              <a href="tel:+919777854338" class="whitespace-nowrap text-brand-navy hover:text-brand-orange">
+                {{ profile()?.primaryPhone || '+91 97778 54338' }}
               </a>
-            }
-          </p>
+              @if ((profile()?.secondaryPhone || '+91 63705 41423') !== (profile()?.primaryPhone || '+91 97778 54338')) {
+                <a href="tel:+916370541423" class="whitespace-nowrap text-brand-navy hover:text-brand-orange">
+                  {{ profile()?.secondaryPhone || '+91 63705 41423' }}
+                </a>
+              }
+            </div>
+          </div>
           <p>
             <span class="font-semibold text-brand-navy">Email:</span>
             <a

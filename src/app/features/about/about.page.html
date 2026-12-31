@@ -132,13 +132,15 @@
                 }
 
                 <div class="mt-5 space-y-2 border-t border-white/10 pt-5 text-sm text-slate-200">
-                  <p>
-                    <span class="font-semibold text-white">Phone:</span>
-                    {{ profile()?.primaryPhone || '+91 97778 54338' }}
-                    @if ((profile()?.secondaryPhone || '+91 63705 41423') !== (profile()?.primaryPhone || '+91 97778 54338')) {
-                      / {{ profile()?.secondaryPhone || '+91 63705 41423' }}
-                    }
-                  </p>
+                  <div class="flex items-start gap-1.5 leading-relaxed">
+                    <span class="shrink-0 font-semibold text-white">Phone:</span>
+                    <div class="flex flex-col">
+                      <span class="whitespace-nowrap">{{ profile()?.primaryPhone || '+91 97778 54338' }}</span>
+                      @if ((profile()?.secondaryPhone || '+91 63705 41423') !== (profile()?.primaryPhone || '+91 97778 54338')) {
+                        <span class="whitespace-nowrap">{{ profile()?.secondaryPhone || '+91 63705 41423' }}</span>
+                      }
+                    </div>
+                  </div>
                   <p>
                     <span class="font-semibold text-white">Email:</span>
                     {{ profile()?.primaryEmail || 'info.mallandt@gmail.com' }}
@@ -166,7 +168,7 @@
               <span>Purpose • Quality • Industrial Safety</span>
             </div>
             <h1 class="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-              Our Vision, <span class="text-brand-orange">Quality &amp; Safety</span> Commitment
+              Our <span class="text-brand-orange">Vision</span>
             </h1>
             <p class="mt-4 text-base leading-relaxed text-slate-200/90">
               Driven by precision engineering, traceable inspection integrity, and strict safety

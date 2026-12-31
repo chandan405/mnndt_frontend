@@ -90,6 +90,8 @@ export interface IndustryItem {
   verifiedCapabilities: string[];
   heroImageUrl?: string;
   clarificationNote?: string;
+  displayOrder?: number;
+  isPublished?: boolean;
 }
 
 export interface ProjectItem {
