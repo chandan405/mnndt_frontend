@@ -14,7 +14,7 @@
           role="tab"
           [attr.aria-selected]="activeCategory() === tab.key"
           (click)="selectCategory(tab.key)"
-          class="rounded-md px-4 py-2 text-xs font-semibold transition-colors"
+          class="cursor-pointer rounded-md px-4 py-2 text-xs font-semibold transition-colors"
           [class.bg-brand-navy]="activeCategory() === tab.key"
           [class.text-white]="activeCategory() === tab.key"
           [class.bg-brand-surface]="activeCategory() !== tab.key"
@@ -46,12 +46,10 @@
       @for (item of filteredItems(); track item._id; let idx = $index) {
         <button
           type="button"
-          mallaReveal
-          revealDirection="zoom-bounce"
-          [revealDelay]="idx * 70"
           (click)="selectedItem.set(item)"
           [attr.aria-label]="item.title"
-          class="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-2xl bg-brand-navy-dark text-left shadow-md transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl focus:outline-none"
+          [style.animation-delay]="(idx % 6) * 45 + 'ms'"
+          class="animate-fade-up group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-2xl bg-brand-navy-dark text-left shadow-md transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl focus:outline-none"
         >
           <img
             [src]="resolveUrl(item.imageUrl)"

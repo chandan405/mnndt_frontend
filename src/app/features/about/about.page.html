@@ -135,6 +135,9 @@
                   <p>
                     <span class="font-semibold text-white">Phone:</span>
                     {{ profile()?.primaryPhone || '+91 97778 54338' }}
+                    @if ((profile()?.secondaryPhone || '+91 63705 41423') !== (profile()?.primaryPhone || '+91 97778 54338')) {
+                      / {{ profile()?.secondaryPhone || '+91 63705 41423' }}
+                    }
                   </p>
                   <p>
                     <span class="font-semibold text-white">Email:</span>

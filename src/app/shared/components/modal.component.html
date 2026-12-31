@@ -5,7 +5,11 @@
     aria-modal="true"
     [attr.aria-label]="title()"
   >
-    <div class="flex max-h-[90vh] w-full max-w-lg flex-col rounded-lg border border-brand-border bg-white shadow-xl">
+    <div
+      class="flex max-h-[90vh] w-full flex-col rounded-lg border border-brand-border bg-white shadow-xl"
+      [class.max-w-lg]="size() === 'md'"
+      [class.max-w-2xl]="size() === 'lg'"
+    >
       <div class="flex shrink-0 items-center justify-between border-b border-brand-border px-5 py-4">
         <h3 class="font-display text-lg font-bold text-brand-navy">{{ title() }}</h3>
         <button

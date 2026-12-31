@@ -20,8 +20,10 @@ export class AdminGalleryPage implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly uploading = signal(false);
+  protected readonly saving = signal(false);
   protected readonly items = signal<GalleryItem[]>([]);
   protected readonly modalOpen = signal(false);
+  protected readonly editingId = signal<string | null>(null);
 
   protected form: {
     title: string;
@@ -29,12 +31,16 @@ export class AdminGalleryPage implements OnInit {
     imageUrl: string;
     location: string;
     description: string;
+    displayOrder: number;
+    isPublished: boolean;
   } = {
     title: '',
     category: 'TRAINING',
     imageUrl: '',
     location: '',
     description: '',
+    displayOrder: 0,
+    isPublished: true,
   };
 
   ngOnInit(): void {
@@ -76,23 +82,76 @@ export class AdminGalleryPage implements OnInit {
     });
   }
 
+  protected openAddModal(): void {
+    this.editingId.set(null);
+    this.form = {
+      title: '',
+      category: 'TRAINING',
+      imageUrl: '',
+      location: '',
+      description: '',
+      displayOrder: 0,
+      isPublished: true,
+    };
+    this.modalOpen.set(true);
+  }
+
+  protected openEditModal(item: GalleryItem): void {
+    this.editingId.set(item._id);
+    this.form = {
+      title: item.title,
+      category: item.category,
+      imageUrl: item.imageUrl,
+      location: item.location ?? '',
+      description: item.description ?? '',
+      displayOrder: item.displayOrder ?? 0,
+      isPublished: item.isPublished,
+    };
+    this.modalOpen.set(true);
+  }
+
+  protected closeModal(): void {
+    this.modalOpen.set(false);
+    this.editingId.set(null);
+  }
+
   protected saveItem(): void {
-    if (!this.form.title || !this.form.imageUrl) {
+    const title = this.form.title.trim();
+    const imageUrl = this.form.imageUrl.trim();
+    if (!title || !imageUrl) {
       this.toast.error('Missing Fields', 'Title and Image are required.');
       return;
     }
-    this.adminApi.createGalleryItem({ ...this.form, isPublished: true }).subscribe({
+
+    const payload: Partial<GalleryItem> = {
+      title,
+      category: this.form.category,
+      imageUrl,
+      location: this.form.location.trim(),
+      description: this.form.description.trim(),
+      displayOrder: Math.trunc(Number(this.form.displayOrder) || 0),
+      isPublished: this.form.isPublished,
+    };
+
+    this.saving.set(true);
+    const id = this.editingId();
+    const request$ = id
+      ? this.adminApi.updateGalleryItem(id, payload)
+      : this.adminApi.createGalleryItem(payload);
+
+    request$.subscribe({
       next: () => {
-        this.modalOpen.set(false);
-        this.form = {
-          title: '',
-          category: 'TRAINING',
-          imageUrl: '',
-          location: '',
-          description: '',
-        };
-        this.toast.success('Gallery Updated', 'New photo added.');
+        this.saving.set(false);
+        this.closeModal();
+        this.toast.success(
+          'Gallery Updated',
+          id ? 'Gallery item changes saved.' : 'New photo added.',
+        );
         this.loadItems();
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.saving.set(false);
+        this.toast.error('Save Failed', err.error?.message ?? 'Could not save gallery item.');
       },
     });
   }

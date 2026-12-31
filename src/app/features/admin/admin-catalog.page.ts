@@ -12,6 +12,7 @@ import { ModalComponent } from '../../shared/components/modal.component';
 import {
   ClientItem,
   IndustryItem,
+  NdtCategory,
   NdtServiceItem,
   ProjectItem,
   ServiceItem,
@@ -19,6 +20,68 @@ import {
 } from '../../shared/models/domain.models';
 
 type CatalogSection = 'ndt' | 'services' | 'industries' | 'projects' | 'clients' | 'team';
+
+interface NdtFormState {
+  code: string;
+  title: string;
+  category: NdtCategory;
+  heroImageUrl: string;
+  introduction: string;
+  technicalExplanation: string;
+  workingPrinciple: string;
+  applicationsText: string;
+  benefitsText: string;
+  inspectionProcessText: string;
+  equipmentInfoText: string;
+  standardsText: string;
+  displayOrder: number;
+  isVerified: boolean;
+  isPublished: boolean;
+}
+
+const createEmptyNdtForm = (): NdtFormState => ({
+  code: '',
+  title: '',
+  category: 'CONVENTIONAL_NDT',
+  heroImageUrl: '',
+  introduction: '',
+  technicalExplanation: '',
+  workingPrinciple: '',
+  applicationsText: '',
+  benefitsText: '',
+  inspectionProcessText: '',
+  equipmentInfoText: '',
+  standardsText: '',
+  displayOrder: 0,
+  isVerified: true,
+  isPublished: true,
+});
+
+interface ServiceFormState {
+  title: string;
+  category: string;
+  shortDescription: string;
+  fullDescription: string;
+  heroImageUrl: string;
+  keyOfferingsText: string;
+  deliverablesText: string;
+  applicableStandardsText: string;
+  displayOrder: number;
+  isPublished: boolean;
+}
+
+const createEmptyServiceForm = (): ServiceFormState => ({
+  title: '',
+  category: 'CONSULTANCY',
+  shortDescription: '',
+  fullDescription: '',
+  heroImageUrl: '',
+  keyOfferingsText: '',
+  deliverablesText: '',
+  applicableStandardsText: '',
+  displayOrder: 0,
+  isPublished: true,
+});
 
 interface TeamFormState {
   fullName: string;
@@ -78,12 +141,26 @@ export class AdminCatalogPage implements OnInit {
   protected readonly projects = signal<ProjectItem[]>([]);
   protected readonly clients = signal<ClientItem[]>([]);
   protected readonly team = signal<TeamMemberItem[]>([]);
+  protected readonly ndtModalOpen = signal(false);
+  protected readonly editingNdtId = signal<string | null>(null);
+  protected readonly ndtSaving = signal(false);
+  protected readonly ndtUploading = signal(false);
+  protected readonly ndtDeletingItem = signal<NdtServiceItem | null>(null);
+
+  protected readonly serviceModalOpen = signal(false);
+  protected readonly editingServiceId = signal<string | null>(null);
+  protected readonly serviceSaving = signal(false);
+  protected readonly serviceUploading = signal(false);
+  protected readonly serviceDeletingItem = signal<ServiceItem | null>(null);
+
   protected readonly projectModalOpen = signal(false);
   protected readonly teamModalOpen = signal(false);
   protected readonly editingTeamId = signal<string | null>(null);
   protected readonly teamSaving = signal(false);
   protected readonly teamDeletingMember = signal<TeamMemberItem | null>(null);
 
+  protected ndtForm: NdtFormState = createEmptyNdtForm();
+  protected serviceForm: ServiceFormState = createEmptyServiceForm();
   protected newProject = { title: '', location: '', scopeSummary: '', isPublished: true };
   protected teamForm: TeamFormState = createEmptyTeamForm();
 
@@ -183,6 +260,264 @@ export class AdminCatalogPage implements OnInit {
         this.toast.success('Updated', `${item.code} visibility toggled`);
         this.loadSection('ndt');
       });
+  }
+
+  protected openAddNdtModal(): void {
+    this.editingNdtId.set(null);
+    this.ndtForm = createEmptyNdtForm();
+    this.ndtModalOpen.set(true);
+  }
+
+  protected openEditNdtModal(item: NdtServiceItem): void {
+    this.editingNdtId.set(item._id);
+    this.ndtForm = {
+      code: item.code,
+      title: item.title,
+      category: item.category,
+      heroImageUrl: item.heroImageUrl ?? '',
+      introduction: item.introduction,
+      technicalExplanation: item.technicalExplanation,
+      workingPrinciple: item.workingPrinciple ?? '',
+      applicationsText: (item.applications ?? []).join('\n'),
+      benefitsText: (item.benefits ?? []).join('\n'),
+      inspectionProcessText: (item.inspectionProcess ?? []).join('\n'),
+      equipmentInfoText: (item.equipmentInfo ?? []).join('\n'),
+      standardsText: (item.standards ?? []).join(', '),
+      displayOrder: item.displayOrder ?? 0,
+      isVerified: item.isVerified,
+      isPublished: item.isPublished,
+    };
+    this.ndtModalOpen.set(true);
+  }
+
+  protected closeNdtModal(): void {
+    this.ndtModalOpen.set(false);
+    this.editingNdtId.set(null);
+  }
+
+  protected uploadNdtFormPhoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.ndtUploading.set(true);
+    this.adminApi.uploadMediaDirect(file, 'SERVICE', this.ndtForm.title || file.name).subscribe({
+      next: (res) => {
+        input.value = '';
+        this.ndtForm.heroImageUrl = res.data.url;
+        this.ndtUploading.set(false);
+        this.toast.success('Image Uploaded', file.name);
+      },
+      error: (err: { error?: { message?: string } }) => {
+        input.value = '';
+        this.ndtUploading.set(false);
+        this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.');
+      },
+    });
+  }
+
+  protected saveNdtService(): void {
+    const code = this.ndtForm.code.trim().toUpperCase();
+    const title = this.ndtForm.title.trim();
+    const introduction = this.ndtForm.introduction.trim();
+    const technicalExplanation = this.ndtForm.technicalExplanation.trim();
+
+    if ((!this.editingNdtId() && !code) || !title || !introduction || !technicalExplanation) {
+      this.toast.error(
+        'Validation Error',
+        'Code, Title, Introduction, and Technical Explanation are required.',
+      );
+      return;
+    }
+
+    const basePayload: Partial<NdtServiceItem> = {
+      title,
+      category: this.ndtForm.category,
+      heroImageUrl: this.ndtForm.heroImageUrl.trim() || undefined,
+      introduction,
+      technicalExplanation,
+      workingPrinciple: this.ndtForm.workingPrinciple.trim() || undefined,
+      applications: this.splitMultiValue(this.ndtForm.applicationsText, /\r?\n/),
+      benefits: this.splitMultiValue(this.ndtForm.benefitsText, /\r?\n/),
+      inspectionProcess: this.splitMultiValue(this.ndtForm.inspectionProcessText, /\r?\n/),
+      equipmentInfo: this.splitMultiValue(this.ndtForm.equipmentInfoText, /\r?\n/),
+      standards: this.splitMultiValue(this.ndtForm.standardsText, /[,\r\n]+/),
+      displayOrder: Math.trunc(Number(this.ndtForm.displayOrder) || 0),
+      isVerified: this.ndtForm.isVerified,
+      isPublished: this.ndtForm.isPublished,
+    };
+
+    this.ndtSaving.set(true);
+    const id = this.editingNdtId();
+    const request$ = id
+      ? this.adminApi.updateNdtService(id, basePayload)
+      : this.adminApi.createNdtService({ ...basePayload, code });
+
+    request$.subscribe({
+      next: () => {
+        this.ndtSaving.set(false);
+        this.closeNdtModal();
+        this.toast.success(id ? 'NDT Service Updated' : 'NDT Service Added', title);
+        this.loadSection('ndt');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.ndtSaving.set(false);
+        this.toast.error('Save Failed', err.error?.message ?? 'Could not save NDT service.');
+      },
+    });
+  }
+
+  protected confirmDeleteNdt(item: NdtServiceItem): void {
+    this.ndtDeletingItem.set(item);
+  }
+
+  protected deleteNdtService(): void {
+    const item = this.ndtDeletingItem();
+    if (!item) return;
+    this.adminApi.deleteNdtService(item._id).subscribe({
+      next: () => {
+        this.ndtDeletingItem.set(null);
+        this.toast.success('NDT Service Removed', item.title);
+        this.loadSection('ndt');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.ndtDeletingItem.set(null);
+        this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete NDT service.');
+      },
+    });
+  }
+
+  protected toggleServicePublished(srv: ServiceItem): void {
+    this.adminApi
+      .updateService(srv._id, { isPublished: !(srv.isPublished ?? true) })
+      .subscribe(() => {
+        this.toast.success('Updated', `${srv.title} visibility toggled`);
+        this.loadSection('services');
+      });
+  }
+
+  protected openAddServiceModal(): void {
+    this.editingServiceId.set(null);
+    this.serviceForm = createEmptyServiceForm();
+    this.serviceModalOpen.set(true);
+  }
+
+  protected openEditServiceModal(srv: ServiceItem): void {
+    this.editingServiceId.set(srv._id);
+    this.serviceForm = {
+      title: srv.title,
+      category: srv.category,
+      shortDescription: srv.shortDescription,
+      fullDescription: srv.fullDescription,
+      heroImageUrl: srv.heroImageUrl ?? '',
+      keyOfferingsText: (srv.keyOfferings ?? []).join('\n'),
+      deliverablesText: (srv.deliverables ?? []).join('\n'),
+      applicableStandardsText: (srv.applicableStandards ?? []).join(', '),
+      displayOrder: srv.displayOrder ?? 0,
+      isPublished: srv.isPublished ?? true,
+    };
+    this.serviceModalOpen.set(true);
+  }
+
+  protected closeServiceModal(): void {
+    this.serviceModalOpen.set(false);
+    this.editingServiceId.set(null);
+  }
+
+  protected uploadServiceFormPhoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.serviceUploading.set(true);
+    this.adminApi
+      .uploadMediaDirect(file, 'SERVICE', this.serviceForm.title || file.name)
+      .subscribe({
+        next: (res) => {
+          input.value = '';
+          this.serviceForm.heroImageUrl = res.data.url;
+          this.serviceUploading.set(false);
+          this.toast.success('Image Uploaded', file.name);
+        },
+        error: (err: { error?: { message?: string } }) => {
+          input.value = '';
+          this.serviceUploading.set(false);
+          this.toast.error('Upload Failed', err.error?.message ?? 'Unsupported image or too large.');
+        },
+      });
+  }
+
+  protected saveService(): void {
+    const title = this.serviceForm.title.trim();
+    const shortDescription = this.serviceForm.shortDescription.trim();
+    const fullDescription = this.serviceForm.fullDescription.trim();
+    if (!title || !shortDescription || !fullDescription) {
+      this.toast.error(
+        'Validation Error',
+        'Title, Short Description, and Full Description are required.',
+      );
+      return;
+    }
+
+    const payload: Partial<ServiceItem> = {
+      title,
+      category: this.serviceForm.category,
+      shortDescription,
+      fullDescription,
+      heroImageUrl: this.serviceForm.heroImageUrl.trim() || undefined,
+      keyOfferings: this.splitMultiValue(this.serviceForm.keyOfferingsText, /\r?\n/),
+      deliverables: this.splitMultiValue(this.serviceForm.deliverablesText, /\r?\n/),
+      applicableStandards: this.splitMultiValue(
+        this.serviceForm.applicableStandardsText,
+        /[,\r\n]+/,
+      ),
+      displayOrder: Math.trunc(Number(this.serviceForm.displayOrder) || 0),
+      isPublished: this.serviceForm.isPublished,
+    };
+
+    this.serviceSaving.set(true);
+    const id = this.editingServiceId();
+    const request$ = id
+      ? this.adminApi.updateService(id, payload)
+      : this.adminApi.createService(payload);
+
+    request$.subscribe({
+      next: () => {
+        this.serviceSaving.set(false);
+        this.closeServiceModal();
+        this.toast.success(id ? 'Service Updated' : 'Service Added', title);
+        this.loadSection('services');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.serviceSaving.set(false);
+        this.toast.error('Save Failed', err.error?.message ?? 'Could not save service.');
+      },
+    });
+  }
+
+  protected confirmDeleteService(srv: ServiceItem): void {
+    this.serviceDeletingItem.set(srv);
+  }
+
+  protected deleteService(): void {
+    const srv = this.serviceDeletingItem();
+    if (!srv) return;
+    this.adminApi.deleteService(srv._id).subscribe({
+      next: () => {
+        this.serviceDeletingItem.set(null);
+        this.toast.success('Service Removed', srv.title);
+        this.loadSection('services');
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.serviceDeletingItem.set(null);
+        this.toast.error('Delete Failed', err.error?.message ?? 'Could not delete service.');
+      },
+    });
+  }
+
+  private splitMultiValue(raw: string, delimiter: RegExp): string[] {
+    return raw
+      .split(delimiter)
+      .map((item) => item.trim())
+      .filter(Boolean);
   }
 
   protected toggleProjectPublish(proj: ProjectItem): void {

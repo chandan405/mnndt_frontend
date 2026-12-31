@@ -39,10 +39,14 @@
         <textarea [readonly]="!authService.hasPermission('company.update')" rows="4" [(ngModel)]="p.aboutSummary" class="mt-1 w-full rounded border border-brand-border px-3 py-2 text-sm read-only:bg-brand-surface"></textarea>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-4 sm:grid-cols-3">
         <div>
           <label class="block text-xs font-semibold text-brand-navy uppercase">Primary Phone</label>
           <input [readonly]="!authService.hasPermission('company.update')" [(ngModel)]="p.primaryPhone" class="mt-1 w-full rounded border border-brand-border px-3 py-2 text-sm read-only:bg-brand-surface" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-brand-navy uppercase">Alternate Phone</label>
+          <input [readonly]="!authService.hasPermission('company.update')" [(ngModel)]="p.secondaryPhone" class="mt-1 w-full rounded border border-brand-border px-3 py-2 text-sm read-only:bg-brand-surface" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-brand-navy uppercase">Primary Email</label>

@@ -22,8 +22,11 @@
             <a href="tel:+919777854338" class="text-brand-navy hover:text-brand-orange">
               {{ profile()?.primaryPhone || '+91 97778 54338' }}
             </a>
-            @if (profile()?.secondaryPhone && profile()?.secondaryPhone !== profile()?.primaryPhone) {
-              / {{ profile()?.secondaryPhone }}
+            @if ((profile()?.secondaryPhone || '+91 63705 41423') !== (profile()?.primaryPhone || '+91 97778 54338')) {
+              <span class="mx-1 text-brand-slate" aria-hidden="true">/</span>
+              <a href="tel:+916370541423" class="text-brand-navy hover:text-brand-orange">
+                {{ profile()?.secondaryPhone || '+91 63705 41423' }}
+              </a>
             }
           </p>
           <p>

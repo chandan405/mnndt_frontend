@@ -59,6 +59,7 @@ export interface NdtServiceItem {
   inspectionProcess: string[];
   equipmentInfo: string[];
   standards: string[];
+  displayOrder?: number;
   isVerified: boolean;
   isPublished: boolean;
   relatedServices?: NdtServiceItem[];
@@ -75,6 +76,8 @@ export interface ServiceItem {
   keyOfferings: string[];
   deliverables: string[];
   applicableStandards: string[];
+  displayOrder?: number;
+  isPublished?: boolean;
 }
 
 export interface IndustryItem {

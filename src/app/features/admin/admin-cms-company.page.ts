@@ -65,6 +65,7 @@ export class AdminCompanyCmsPage implements OnInit {
         vision: p.vision,
         aboutSummary: p.aboutSummary,
         primaryPhone: p.primaryPhone,
+        secondaryPhone: p.secondaryPhone,
         primaryEmail: p.primaryEmail,
       })
       .subscribe(() => this.toast.success('Saved', 'Company profile updated.'));

@@ -9,7 +9,6 @@ import { HeroComponent } from '../../shared/components/hero.component';
 import { LoadingIndicatorComponent } from '../../shared/components/loading-indicator.component';
 import { ModalComponent } from '../../shared/components/modal.component';
 import { SearchComponent } from '../../shared/components/search.component';
-import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 import { GalleryCategory, GalleryItem } from '../../shared/models/domain.models';
 
 const GALLERY_TABS: Array<{ key: GalleryCategory | 'ALL'; label: string }> = [
@@ -28,7 +27,6 @@ const GALLERY_TABS: Array<{ key: GalleryCategory | 'ALL'; label: string }> = [
     SearchComponent,
     ModalComponent,
     LoadingIndicatorComponent,
-    RevealOnScrollDirective,
   ],
   templateUrl: './gallery.page.html',
 })

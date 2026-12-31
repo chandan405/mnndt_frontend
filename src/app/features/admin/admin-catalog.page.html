@@ -1,6 +1,24 @@
 <div class="space-y-6">
   <div class="flex flex-wrap items-center justify-between gap-4">
     <h1 class="font-display text-2xl font-bold text-brand-navy">{{ heading() }}</h1>
+    @if (section() === 'ndt' && authService.hasPermission('ndt.create')) {
+      <button
+        type="button"
+        (click)="openAddNdtModal()"
+        class="rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover"
+      >
+        + Add NDT Service
+      </button>
+    }
+    @if (section() === 'services' && authService.hasPermission('services.create')) {
+      <button
+        type="button"
+        (click)="openAddServiceModal()"
+        class="rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover"
+      >
+        + Add Service
+      </button>
+    }
     @if (section() === 'projects') {
       <button
         type="button"
@@ -34,7 +52,8 @@
             { key: 'category', label: 'Category' },
             { key: 'verified', label: 'Verified' },
             { key: 'published', label: 'Published' },
-            { key: 'upload', label: 'Update Image' }
+            { key: 'upload', label: 'Update Image' },
+            { key: 'actions', label: 'Actions' }
           ]"
           [empty]="ndtServices().length === 0"
         >
@@ -122,13 +141,35 @@
                         (click)="removeNdtImage(item)"
                         class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
                       >
-                        Delete
+                        Remove Img
                       </button>
                     }
                   </div>
                 } @else {
                   <span class="text-[11px] text-brand-slate">Read only</span>
                 }
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  @if (authService.hasPermission('ndt.update')) {
+                    <button
+                      type="button"
+                      (click)="openEditNdtModal(item)"
+                      class="rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+                    >
+                      Edit
+                    </button>
+                  }
+                  @if (authService.hasPermission('ndt.delete')) {
+                    <button
+                      type="button"
+                      (click)="confirmDeleteNdt(item)"
+                      class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
+                    >
+                      Delete
+                    </button>
+                  }
+                </div>
               </td>
             </tr>
           }
@@ -142,7 +183,9 @@
             { key: 'title', label: 'Service Title' },
             { key: 'category', label: 'Category' },
             { key: 'summary', label: 'Summary' },
-            { key: 'upload', label: 'Update Image' }
+            { key: 'status', label: 'Published' },
+            { key: 'upload', label: 'Update Image' },
+            { key: 'actions', label: 'Actions' }
           ]"
           [empty]="services().length === 0"
         >
@@ -164,6 +207,31 @@
               <td class="px-4 py-3 text-xs text-brand-slate">{{ srv.shortDescription }}</td>
               <td class="px-4 py-3">
                 @if (authService.hasPermission('services.update')) {
+                  <button
+                    type="button"
+                    (click)="toggleServicePublished(srv)"
+                    class="rounded px-2 py-0.5 text-xs font-semibold"
+                    [class.bg-emerald-100]="srv.isPublished !== false"
+                    [class.text-emerald-800]="srv.isPublished !== false"
+                    [class.bg-slate-100]="srv.isPublished === false"
+                    [class.text-slate-700]="srv.isPublished === false"
+                  >
+                    {{ srv.isPublished === false ? 'Hidden' : 'Published' }}
+                  </button>
+                } @else {
+                  <span
+                    class="rounded px-2 py-0.5 text-xs font-semibold"
+                    [class.bg-emerald-100]="srv.isPublished !== false"
+                    [class.text-emerald-800]="srv.isPublished !== false"
+                    [class.bg-slate-100]="srv.isPublished === false"
+                    [class.text-slate-700]="srv.isPublished === false"
+                  >
+                    {{ srv.isPublished === false ? 'Hidden' : 'Published' }}
+                  </span>
+                }
+              </td>
+              <td class="px-4 py-3">
+                @if (authService.hasPermission('services.update')) {
                   <div class="flex flex-wrap items-center gap-1.5">
                     <label class="cursor-pointer rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white">
                       Upload Image
@@ -180,13 +248,35 @@
                         (click)="removeServiceImage(srv)"
                         class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
                       >
-                        Delete
+                        Remove Img
                       </button>
                     }
                   </div>
                 } @else {
                   <span class="text-[11px] text-brand-slate">Read only</span>
                 }
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  @if (authService.hasPermission('services.update')) {
+                    <button
+                      type="button"
+                      (click)="openEditServiceModal(srv)"
+                      class="rounded border border-brand-border bg-brand-surface px-2.5 py-1 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+                    >
+                      Edit
+                    </button>
+                  }
+                  @if (authService.hasPermission('services.delete')) {
+                    <button
+                      type="button"
+                      (click)="confirmDeleteService(srv)"
+                      class="rounded border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white"
+                    >
+                      Delete
+                    </button>
+                  }
+                </div>
               </td>
             </tr>
           }
@@ -623,5 +713,420 @@
     confirmLabel="Remove"
     (confirmed)="deleteTeamMember()"
     (cancelled)="teamDeletingMember.set(null)"
+  />
+
+  <malla-modal
+    [open]="ndtModalOpen()"
+    [title]="editingNdtId() ? 'Edit NDT Service' : 'Add NDT Service'"
+    size="lg"
+    (closed)="closeNdtModal()"
+  >
+    <form (ngSubmit)="saveNdtService()" class="space-y-3 text-xs">
+      <div class="flex items-center gap-4 rounded border border-brand-border bg-brand-surface p-3">
+        @if (ndtForm.heroImageUrl) {
+          <img
+            [src]="resolveUrl(ndtForm.heroImageUrl)"
+            [alt]="ndtForm.title || 'Service Image'"
+            class="h-14 w-24 shrink-0 rounded border border-brand-border object-cover"
+          />
+        } @else {
+          <div
+            class="flex h-14 w-24 shrink-0 items-center justify-center rounded border border-brand-border bg-white text-[11px] font-semibold text-brand-slate"
+          >
+            No Image
+          </div>
+        }
+        <div class="flex flex-wrap items-center gap-2">
+          <label
+            class="cursor-pointer rounded border border-brand-border bg-white px-3 py-1.5 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+          >
+            {{ ndtUploading() ? 'Uploading...' : 'Upload Image' }}
+            <input
+              type="file"
+              accept="image/*"
+              class="hidden"
+              (change)="uploadNdtFormPhoto($event)"
+            />
+          </label>
+          @if (ndtForm.heroImageUrl) {
+            <button
+              type="button"
+              (click)="ndtForm.heroImageUrl = ''"
+              class="rounded border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+            >
+              Remove Image
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Code *</label>
+          <input
+            name="ndtCode"
+            [(ngModel)]="ndtForm.code"
+            [disabled]="!!editingNdtId()"
+            placeholder="e.g. PAUT"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm uppercase disabled:bg-slate-100"
+            required
+          />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="mb-1 block font-semibold text-brand-navy">Method Title *</label>
+          <input
+            name="ndtTitle"
+            [(ngModel)]="ndtForm.title"
+            placeholder="e.g. Phased Array Ultrasonic Testing (PAUT)"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Category *</label>
+          <select
+            name="ndtCategory"
+            [(ngModel)]="ndtForm.category"
+            class="w-full rounded border border-brand-border bg-white px-3 py-2 text-sm"
+          >
+            <option value="CONVENTIONAL_NDT">CONVENTIONAL_NDT</option>
+            <option value="ADVANCED_NDT">ADVANCED_NDT</option>
+            <option value="CIVIL_NDT">CIVIL_NDT</option>
+            <option value="CONDITION_MONITORING">CONDITION_MONITORING</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Display Order</label>
+          <input
+            name="ndtDisplayOrder"
+            type="number"
+            [(ngModel)]="ndtForm.displayOrder"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">Introduction *</label>
+        <textarea
+          name="ndtIntro"
+          rows="2"
+          [(ngModel)]="ndtForm.introduction"
+          placeholder="Concise service card summary..."
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          required
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">Technical Explanation *</label>
+        <textarea
+          name="ndtTechnical"
+          rows="3"
+          [(ngModel)]="ndtForm.technicalExplanation"
+          placeholder="Detailed technical description for the service page..."
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          required
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">Working Principle</label>
+        <textarea
+          name="ndtPrinciple"
+          rows="2"
+          [(ngModel)]="ndtForm.workingPrinciple"
+          placeholder="How the NDT inspection technique operates..."
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">
+          Standards (comma separated)
+        </label>
+        <input
+          name="ndtStandards"
+          [(ngModel)]="ndtForm.standardsText"
+          placeholder="e.g. ASME Sec V, ASTM E164, ISO 17640"
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+        />
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Applications (one per line)
+          </label>
+          <textarea
+            name="ndtApplications"
+            rows="3"
+            [(ngModel)]="ndtForm.applicationsText"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Benefits (one per line)
+          </label>
+          <textarea
+            name="ndtBenefits"
+            rows="3"
+            [(ngModel)]="ndtForm.benefitsText"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Inspection Process (one per line)
+          </label>
+          <textarea
+            name="ndtProcess"
+            rows="3"
+            [(ngModel)]="ndtForm.inspectionProcessText"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Equipment Info (one per line)
+          </label>
+          <textarea
+            name="ndtEquipment"
+            rows="3"
+            [(ngModel)]="ndtForm.equipmentInfoText"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-5 pt-1">
+        <label class="flex items-center gap-2 font-semibold text-brand-navy">
+          <input name="ndtVerified" type="checkbox" [(ngModel)]="ndtForm.isVerified" />
+          Verified
+        </label>
+        <label class="flex items-center gap-2 font-semibold text-brand-navy">
+          <input name="ndtPublished" type="checkbox" [(ngModel)]="ndtForm.isPublished" />
+          Published on Public Site
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3">
+        <button
+          type="button"
+          (click)="closeNdtModal()"
+          class="rounded border border-brand-border px-4 py-2 text-xs font-semibold text-brand-charcoal hover:bg-brand-surface"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="ndtSaving() || ndtUploading()"
+          class="rounded bg-brand-orange px-5 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+        >
+          {{ ndtSaving() ? 'Saving...' : editingNdtId() ? 'Save Changes' : 'Add NDT Service' }}
+        </button>
+      </div>
+    </form>
+  </malla-modal>
+
+  <malla-modal
+    [open]="serviceModalOpen()"
+    [title]="editingServiceId() ? 'Edit Service' : 'Add Service'"
+    size="lg"
+    (closed)="closeServiceModal()"
+  >
+    <form (ngSubmit)="saveService()" class="space-y-3 text-xs">
+      <div class="flex items-center gap-4 rounded border border-brand-border bg-brand-surface p-3">
+        @if (serviceForm.heroImageUrl) {
+          <img
+            [src]="resolveUrl(serviceForm.heroImageUrl)"
+            [alt]="serviceForm.title || 'Service Image'"
+            class="h-14 w-24 shrink-0 rounded border border-brand-border object-cover"
+          />
+        } @else {
+          <div
+            class="flex h-14 w-24 shrink-0 items-center justify-center rounded border border-brand-border bg-white text-[11px] font-semibold text-brand-slate"
+          >
+            No Image
+          </div>
+        }
+        <div class="flex flex-wrap items-center gap-2">
+          <label
+            class="cursor-pointer rounded border border-brand-border bg-white px-3 py-1.5 text-xs font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
+          >
+            {{ serviceUploading() ? 'Uploading...' : 'Upload Image' }}
+            <input
+              type="file"
+              accept="image/*"
+              class="hidden"
+              (change)="uploadServiceFormPhoto($event)"
+            />
+          </label>
+          @if (serviceForm.heroImageUrl) {
+            <button
+              type="button"
+              (click)="serviceForm.heroImageUrl = ''"
+              class="rounded border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+            >
+              Remove Image
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Service Title *</label>
+          <input
+            name="srvTitle"
+            [(ngModel)]="serviceForm.title"
+            placeholder="e.g. ASNT Level III Consultancy"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+            required
+          />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Category *</label>
+          <select
+            name="srvCategory"
+            [(ngModel)]="serviceForm.category"
+            class="w-full rounded border border-brand-border bg-white px-3 py-2 text-sm"
+          >
+            <option value="CONSULTANCY">CONSULTANCY</option>
+            <option value="THIRD_PARTY_INSPECTION">THIRD_PARTY_INSPECTION</option>
+            <option value="MANPOWER_SUPPLY">MANPOWER_SUPPLY</option>
+            <option value="OTHER">OTHER</option>
+            <option value="CONDITION_MONITORING">CONDITION_MONITORING</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">Short Description *</label>
+        <textarea
+          name="srvShort"
+          rows="2"
+          [(ngModel)]="serviceForm.shortDescription"
+          placeholder="Summary shown in cards and tables..."
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          required
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="mb-1 block font-semibold text-brand-navy">Full Description *</label>
+        <textarea
+          name="srvFull"
+          rows="3"
+          [(ngModel)]="serviceForm.fullDescription"
+          placeholder="Detailed service scope and methodology..."
+          class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          required
+        ></textarea>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Key Offerings (one per line)
+          </label>
+          <textarea
+            name="srvOfferings"
+            rows="3"
+            [(ngModel)]="serviceForm.keyOfferingsText"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Deliverables (one per line)
+          </label>
+          <textarea
+            name="srvDeliverables"
+            rows="3"
+            [(ngModel)]="serviceForm.deliverablesText"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">
+            Applicable Standards (comma separated)
+          </label>
+          <input
+            name="srvStandards"
+            [(ngModel)]="serviceForm.applicableStandardsText"
+            placeholder="e.g. SNT-TC-1A, ISO 9712, ASME Sec V"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-brand-navy">Display Order</label>
+          <input
+            name="srvOrder"
+            type="number"
+            [(ngModel)]="serviceForm.displayOrder"
+            class="w-full rounded border border-brand-border px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2 pt-1 font-semibold text-brand-navy">
+        <input name="srvPublished" type="checkbox" [(ngModel)]="serviceForm.isPublished" />
+        Published on Public Site
+      </label>
+
+      <div class="flex justify-end gap-2 pt-3">
+        <button
+          type="button"
+          (click)="closeServiceModal()"
+          class="rounded border border-brand-border px-4 py-2 text-xs font-semibold text-brand-charcoal hover:bg-brand-surface"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="serviceSaving() || serviceUploading()"
+          class="rounded bg-brand-orange px-5 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover disabled:opacity-50"
+        >
+          {{ serviceSaving() ? 'Saving...' : editingServiceId() ? 'Save Changes' : 'Add Service' }}
+        </button>
+      </div>
+    </form>
+  </malla-modal>
+
+  <malla-confirmation-dialog
+    [open]="!!ndtDeletingItem()"
+    title="Delete NDT Service"
+    [message]="
+      'Are you sure you want to delete ' +
+      (ndtDeletingItem()?.title ?? 'this NDT service') +
+      '?'
+    "
+    confirmLabel="Delete"
+    (confirmed)="deleteNdtService()"
+    (cancelled)="ndtDeletingItem.set(null)"
+  />
+
+  <malla-confirmation-dialog
+    [open]="!!serviceDeletingItem()"
+    title="Delete Service"
+    [message]="
+      'Are you sure you want to delete ' +
+      (serviceDeletingItem()?.title ?? 'this service') +
+      '?'
+    "
+    confirmLabel="Delete"
+    (confirmed)="deleteService()"
+    (cancelled)="serviceDeletingItem.set(null)"
   />
 </div>

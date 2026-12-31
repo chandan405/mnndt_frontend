@@ -157,10 +157,23 @@ export class AdminApiService {
     return this.http.patch<ApiSuccessResponse<ServiceItem>>(`${this.baseUrl}/services/${id}`, payload);
   }
 
+  deleteService(id: string): Observable<ApiSuccessResponse<null>> {
+    return this.http.delete<ApiSuccessResponse<null>>(`${this.baseUrl}/services/${id}`);
+  }
+
   getNdtServices(): Observable<ApiSuccessResponse<NdtServiceItem[]>> {
     return this.http.get<ApiSuccessResponse<NdtServiceItem[]>>(`${this.baseUrl}/ndt-services`, {
       params: new HttpParams().set('limit', 50),
     });
+  }
+
+  createNdtService(
+    payload: Partial<NdtServiceItem>,
+  ): Observable<ApiSuccessResponse<NdtServiceItem>> {
+    return this.http.post<ApiSuccessResponse<NdtServiceItem>>(
+      `${this.baseUrl}/ndt-services`,
+      payload,
+    );
   }
 
   updateNdtService(id: string, payload: Partial<NdtServiceItem>): Observable<ApiSuccessResponse<NdtServiceItem>> {
@@ -168,6 +181,10 @@ export class AdminApiService {
       `${this.baseUrl}/ndt-services/${id}`,
       payload,
     );
+  }
+
+  deleteNdtService(id: string): Observable<ApiSuccessResponse<null>> {
+    return this.http.delete<ApiSuccessResponse<null>>(`${this.baseUrl}/ndt-services/${id}`);
   }
 
   getIndustries(): Observable<ApiSuccessResponse<IndustryItem[]>> {

@@ -46,7 +46,6 @@ export const PUBLIC_NAV_ITEMS: NavItem[] = [
     ],
   },
   { label: 'Gallery', route: '/gallery' },
-  { label: 'Clients', route: '/clients' },
   { label: 'Contact', route: '/contact' },
 ];
 

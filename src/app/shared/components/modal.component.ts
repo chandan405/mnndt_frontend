@@ -8,5 +8,6 @@ import { Component, input, output } from '@angular/core';
 export class ModalComponent {
   readonly open = input<boolean>(false);
   readonly title = input<string>('');
+  readonly size = input<'md' | 'lg'>('md');
   readonly closed = output<void>();
 }
