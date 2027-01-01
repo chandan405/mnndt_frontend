@@ -247,7 +247,7 @@
   </div>
 </section>
 
-<!-- Gallery Single-Row Collage Grid -->
+<!-- Gallery Featured Split Showcase + Thumbnail Strip (Option 2) -->
 @if (galleryItems().length > 0) {
   <section class="relative overflow-hidden border-t border-brand-border bg-white py-18">
     <div class="bg-tech-grid-light-animated pointer-events-none absolute inset-0 opacity-65" aria-hidden="true"></div>
@@ -266,71 +266,118 @@
           </h2>
         </div>
 
-        <a
-          routerLink="/gallery"
-          class="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-brand-orange px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:bg-brand-orange-hover sm:self-auto"
-        >
-          <span>Explore Full Gallery</span>
-          <span aria-hidden="true">→</span>
-        </a>
+        <div class="flex flex-wrap items-center gap-2.5">
+          @if (galleryItems().length > 1) {
+            <div class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 shadow-xs">
+              <button
+                type="button"
+                (click)="prevGalleryItem()"
+                aria-label="Previous gallery item"
+                class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-xs font-bold text-brand-navy transition-colors hover:bg-brand-surface"
+              >
+                ←
+              </button>
+              <span class="px-2 text-xs font-bold text-brand-navy tabular-nums">
+                {{ activeGalleryIndex() + 1 }} / {{ galleryItems().length }}
+              </span>
+              <button
+                type="button"
+                (click)="nextGalleryItem()"
+                aria-label="Next gallery item"
+                class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-xs font-bold text-brand-navy transition-colors hover:bg-brand-surface"
+              >
+                →
+              </button>
+            </div>
+          }
+
+          <a
+            routerLink="/gallery"
+            class="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-navy px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:bg-brand-orange"
+          >
+            <span>Explore Full Gallery</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
 
-      @if (galleryItems().slice(0, 3); as collageItems) {
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
-          @for (item of collageItems; track item._id; let idx = $index) {
+      @if (featuredGalleryItem(); as active) {
+        <div
+          class="group relative mt-8 h-[360px] overflow-hidden rounded-3xl bg-brand-navy-dark shadow-xl ring-1 ring-slate-200/80 sm:h-[420px] lg:h-[460px]"
+        >
+          <!-- Bright, Unobstructed Full-Bleed Active Photo -->
+          <img
+            [src]="resolveUrl(active.imageUrl)"
+            [alt]="active.title"
+            class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+
+          <!-- Sliding Low-Opacity Gradient Description Drawer (Only on Hover) -->
+          <div
+            class="absolute inset-x-0 bottom-0 flex translate-y-full flex-col justify-between gap-4 bg-gradient-to-tr from-[#040B16]/78 via-[#092C5C]/56 to-[#F47721]/35 p-6 text-white backdrop-blur-[2px] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 sm:flex-row sm:items-end sm:p-8"
+          >
+            <div class="max-w-2xl">
+              <div class="mb-2.5 h-1 w-12 rounded-full bg-gradient-to-r from-brand-orange to-amber-400"></div>
+              <h3 class="font-display text-xl font-extrabold tracking-tight text-white drop-shadow-xs sm:text-2xl lg:text-3xl">
+                {{ active.title }}
+              </h3>
+              @if (active.description) {
+                <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-100 drop-shadow-xs sm:text-base">
+                  {{ active.description }}
+                </p>
+              }
+              @if (active.location) {
+                <p class="mt-2 text-xs font-medium text-amber-300">
+                  {{ active.location }}
+                </p>
+              }
+            </div>
+
             <a
               routerLink="/gallery"
-              [queryParams]="{ category: item.category }"
-              [attr.aria-label]="item.title"
-              [style.animation-delay]="idx * 70 + 'ms'"
-              [class]="
-                'animate-fade-up group relative h-64 overflow-hidden rounded-2xl bg-brand-navy-dark shadow-md ring-1 ring-slate-200/80 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl focus:outline-none sm:h-72 ' +
-                collageSpanClass(idx, collageItems.length)
-              "
+              [queryParams]="{ category: active.category }"
+              class="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-gradient-to-r from-brand-orange to-amber-500 px-5 py-2.5 text-xs font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg sm:self-end"
+            >
+              <span>View in Gallery</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      }
+
+      @if (visibleGalleryThumbnails().length > 1) {
+        <div class="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+          @for (entry of visibleGalleryThumbnails(); track entry.item._id) {
+            <button
+              type="button"
+              (click)="selectGalleryItem(entry.index)"
+              [attr.aria-label]="entry.item.title"
+              class="group relative h-24 cursor-pointer overflow-hidden rounded-xl bg-brand-navy-dark text-left shadow-sm transition-all duration-300 focus:outline-none sm:h-28"
+              [class.ring-2]="activeGalleryIndex() === entry.index"
+              [class.ring-brand-orange]="activeGalleryIndex() === entry.index"
+              [class.ring-1]="activeGalleryIndex() !== entry.index"
+              [class.ring-slate-200]="activeGalleryIndex() !== entry.index"
+              [class.opacity-100]="activeGalleryIndex() === entry.index"
+              [class.opacity-85]="activeGalleryIndex() !== entry.index"
+              [class.hover:opacity-100]="activeGalleryIndex() !== entry.index"
             >
               <img
-                [src]="resolveUrl(item.imageUrl)"
-                [alt]="item.title"
+                [src]="resolveUrl(entry.item.imageUrl)"
+                [alt]="entry.item.title"
                 loading="lazy"
-                class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
-
-              <!-- Subtle Single-Line Bottom Title (Fades Out on Hover When Drawer Slides In) -->
               <div
-                class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#030914]/80 via-[#030914]/25 to-transparent p-4 transition-opacity duration-300 group-hover:opacity-0"
+                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030914]/90 via-[#030914]/35 to-transparent p-2.5 flex flex-col justify-end"
               >
-                <p class="line-clamp-1 font-display text-sm font-bold text-white">
-                  {{ item.title }}
+                <p class="line-clamp-1 font-display text-xs font-bold text-white">
+                  {{ entry.item.title }}
+                </p>
+                <p class="line-clamp-1 text-[10px] font-medium text-amber-300">
+                  {{ entry.item.location || galleryCategoryLabel(entry.item.category) }}
                 </p>
               </div>
-
-              <!-- Sliding Gradient Description Drawer on Hover -->
-              <div
-                class="absolute inset-0 flex translate-y-full flex-col justify-between bg-gradient-to-tr from-[#040B16]/78 via-[#092C5C]/58 to-[#F47721]/38 p-5 text-white backdrop-blur-[2px] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0"
-              >
-                <div>
-                  <div class="mb-2.5 h-1 w-10 rounded-full bg-gradient-to-r from-brand-orange to-amber-400"></div>
-                  <h3 class="font-display text-base leading-snug font-bold text-white drop-shadow-xs sm:text-lg">
-                    {{ item.title }}
-                  </h3>
-                  @if (item.description) {
-                    <p class="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-100 drop-shadow-xs sm:text-sm">
-                      {{ item.description }}
-                    </p>
-                  }
-                </div>
-
-                <div class="flex items-center justify-between border-t border-white/20 pt-2.5 text-xs drop-shadow-xs">
-                  <span class="line-clamp-1 font-medium text-slate-100">
-                    {{ item.location || 'India' }}
-                  </span>
-                  <span class="inline-flex shrink-0 items-center gap-1 font-bold text-amber-300">
-                    <span>View Photo</span>
-                    <span aria-hidden="true">→</span>
-                  </span>
-                </div>
-              </div>
-            </a>
+            </button>
           }
         </div>
       }
