@@ -1,13 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  OnInit,
-  PLATFORM_ID,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { PublicApiService } from '../../core/services/public-api.service';
@@ -37,22 +28,12 @@ import {
 export class HomePage implements OnInit {
   private readonly publicApi = inject(PublicApiService);
   private readonly seo = inject(SeoService);
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
   protected readonly profile = signal<CompanyProfile | null>(null);
   protected readonly industries = signal<IndustryItem[]>([]);
   protected readonly galleryItems = signal<GalleryItem[]>([]);
   protected readonly clients = signal<ClientItem[]>([]);
-
-  protected readonly activeGalleryIndex = signal(0);
-  protected readonly gallerySlideshowPaused = signal(false);
-  protected readonly activeGalleryItem = computed(() => {
-    const items = this.galleryItems();
-    if (items.length === 0) return null;
-    return items[this.activeGalleryIndex() % items.length];
-  });
 
   protected readonly marqueeClients = computed(
     (): Array<{ key: string; client: ClientItem }> => {
@@ -97,7 +78,6 @@ export class HomePage implements OnInit {
       if (industries?.data) this.industries.set(industries.data);
       if (gallery?.data) {
         this.galleryItems.set(gallery.data.filter((item) => item.category !== 'MACHINES'));
-        this.startGallerySlideshow();
       }
       if (clients?.data) {
         this.clients.set(clients.data);
@@ -106,47 +86,10 @@ export class HomePage implements OnInit {
     });
   }
 
-  protected nextGallerySlide(): void {
-    const count = this.galleryItems().length;
-    if (count <= 1) return;
-    this.activeGalleryIndex.set((this.activeGalleryIndex() + 1) % count);
-  }
-
-  protected prevGallerySlide(): void {
-    const count = this.galleryItems().length;
-    if (count <= 1) return;
-    this.activeGalleryIndex.set((this.activeGalleryIndex() - 1 + count) % count);
-  }
-
-  protected selectGallerySlide(idx: number): void {
-    this.activeGalleryIndex.set(idx);
-  }
-
-  protected pauseGallerySlideshow(paused: boolean): void {
-    this.gallerySlideshowPaused.set(paused);
-  }
-
-  protected galleryCategoryLabel(category: GalleryItem['category']): string {
-    const labels: Record<GalleryItem['category'], string> = {
-      TRAINING: 'NDT Training',
-      EVENTS: 'Events & Seminars',
-      SERVICES: 'Field Services',
-      MACHINES: 'Equipment',
-    };
-    return labels[category] ?? category;
-  }
-
-  private startGallerySlideshow(): void {
-    if (!isPlatformBrowser(this.platformId) || this.galleryItems().length <= 1) {
-      return;
-    }
-    const intervalId = setInterval(() => {
-      if (!this.gallerySlideshowPaused()) {
-        this.nextGallerySlide();
-      }
-    }, 3600);
-
-    this.destroyRef.onDestroy(() => clearInterval(intervalId));
+  protected collageSpanClass(index: number, total: number): string {
+    if (total <= 1) return 'sm:col-span-2 lg:col-span-12';
+    if (total === 2) return index === 0 ? 'lg:col-span-7' : 'lg:col-span-5';
+    return index === 0 ? 'sm:col-span-2 lg:col-span-6' : 'lg:col-span-3';
   }
 
   protected resolveUrl(url?: string): string {

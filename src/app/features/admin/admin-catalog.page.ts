@@ -660,7 +660,7 @@ export class AdminCatalogPage implements OnInit {
 
     const splitCsv = (raw: string): string[] =>
       raw
-        .split(',')
+        .split(/,(?![^()]*\))/)
         .map((v) => v.trim())
         .filter(Boolean);
 

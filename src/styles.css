@@ -232,7 +232,15 @@ body {
   will-change: transform;
 }
 
-.marquee-viewport:hover .animate-client-marquee {
+.animate-gallery-marquee {
+  display: flex;
+  width: max-content;
+  animation: clientMarquee 42s linear infinite;
+  will-change: transform;
+}
+
+.marquee-viewport:hover .animate-client-marquee,
+.marquee-viewport:hover .animate-gallery-marquee {
   animation-play-state: paused;
 }
 
@@ -295,11 +303,13 @@ body {
   .animate-scan-sweep,
   .animate-bounce-gentle,
   .animate-ken-burns,
-  .animate-client-marquee {
+  .animate-client-marquee,
+  .animate-gallery-marquee {
     animation: none;
   }
 
-  .animate-client-marquee {
+  .animate-client-marquee,
+  .animate-gallery-marquee {
     flex-wrap: wrap;
     width: auto;
   }
